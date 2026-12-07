@@ -1,0 +1,61 @@
+/* BESTEMD — rustige homepage en professionele footer | 7 december 2026.
+   Alleen op homepage ingeladen. Geen API- of formulierwijzigingen. */
+:root{--quiet-ink:#103e49;--quiet-pine:#0b414d;--quiet-deep:#082e38;--quiet-aqua:#c9e6d9;--quiet-muted:#60777b}
+#diensten .intro,#trajecten .paths-header{max-width:760px}
+#diensten .intro h2,#trajecten .paths-header h2,#boek h2,#portaal h2{line-height:1.13}
+#diensten .intro p,#trajecten .paths-header p{margin-top:12px;max-width:610px}
+#diensten .service-num{display:none}
+#diensten .service{padding-top:27px}
+#diensten .service h3{margin-top:3px}
+#diensten .service p{margin-bottom:20px}
+#boek .book-content h2{margin-top:0}
+#tarieven.bp-section .bp-heading{margin-bottom:31px}
+#tarieven.bp-section .bp-heading h2{margin-bottom:14px}
+#tarieven.bp-section .bp-grid{align-items:stretch}
+#tarieven.bp-section .bp-card{padding:0 26px 26px}
+#tarieven.bp-section .bp-card-head{min-height:119px;padding:31px 0 7px}
+#tarieven.bp-section .bp-card h3{margin:0 0 11px;font-size:clamp(23px,2.1vw,28px)}
+#tarieven.bp-section .bp-card-desc{font-size:14px;line-height:1.5}
+#tarieven.bp-section .bp-card--most .bp-card-head{padding-top:21px}
+#tarieven.bp-section .bp-card--most .bp-badge{display:inline-block;margin-bottom:12px}
+#tarieven.bp-section .bp-price{margin:6px 0 0}
+#tarieven.bp-section .bp-per{margin-bottom:18px}
+#tarieven.bp-section .bp-line{margin:0 0 17px}
+#tarieven.bp-section .bp-benefit{margin-bottom:17px;font-size:15px;min-height:43px;line-height:1.5;font-weight:650}
+#tarieven.bp-section .bp-volume{margin-bottom:20px}
+#tarieven.bp-section .bp-assurance{margin:27px auto 0}
+#tarieven.bp-section .bp-footnote{margin-top:11px}
+#portaal .feature-tabs{margin-top:21px}
+#portaal .feature-visual .rd-portal-visual{max-width:510px}
+#portaal .rd-portal-bottom{display:none}
+#trajecten .path-copy p{margin-bottom:16px}
+#over .about-inner p{max-width:610px}
+#contact .cta-card{overflow:hidden}
+.quiet-final-cta{padding:88px 24px;background:linear-gradient(125deg,#0b4350 0%,#136965 100%);color:#fff;text-align:center}
+.quiet-final-inner{max-width:900px;margin:0 auto}
+.quiet-final-cta h2{margin:0;color:#fff;font-family:Manrope,sans-serif;font-size:clamp(34px,4.2vw,55px);font-weight:800;letter-spacing:-.055em;line-height:1.13}
+.quiet-final-cta p{margin:18px auto 29px;max-width:620px;color:#d9ebe7;font-size:17px;line-height:1.65}
+.quiet-final-cta .pill{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;background:#fff;color:#0b4a52!important;border-radius:99px;font-weight:800;text-decoration:none}
+.quiet-final-cta .pill:hover{background:#e8f4ec}
+.footer.quiet-footer{background:var(--quiet-deep);color:#e4f2ee;padding:73px 0 0}
+.footer.quiet-footer>.shell{max-width:1240px}
+.quiet-footer .quiet-footer-grid{display:grid;grid-template-columns:1.5fr .85fr .95fr 1.05fr;gap:clamp(22px,3.8vw,60px);padding-bottom:64px}
+.quiet-footer .quiet-footer-brand img{display:block;width:178px;max-width:100%;height:auto;max-height:68px;object-fit:contain;object-position:left center}
+.quiet-footer .quiet-footer-brand .quiet-brand-slogan{margin:25px 0 10px;color:#fff;font-family:Manrope,sans-serif;font-size:19px;font-weight:750;line-height:1.36;letter-spacing:-.028em;max-width:260px}
+.quiet-footer .quiet-footer-brand .quiet-brand-intro{margin:0;color:#abc8c3;font-size:13px;line-height:1.75;max-width:270px}
+.quiet-footer .quiet-footer-col h2{margin:6px 0 22px;color:#fff;font-size:14px;font-weight:800;letter-spacing:0;line-height:1.3}
+.quiet-footer .quiet-footer-col nav{display:flex;flex-direction:column;align-items:flex-start;gap:13px;max-width:none;margin:0}
+.quiet-footer .quiet-footer-col nav a,.quiet-footer .quiet-footer-contact a{color:#c3dcd6;text-decoration:none;font-size:13px;font-weight:500;line-height:1.5;transition:color .15s ease}
+.quiet-footer .quiet-footer-col nav a:hover,.quiet-footer .quiet-footer-contact a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.quiet-footer .quiet-footer-contact{display:flex;flex-direction:column;gap:15px;align-items:flex-start}
+.quiet-footer .quiet-footer-contact a.quiet-contact-action{background:#d9eee2;color:#0a4049;font-weight:800;padding:12px 18px;border-radius:999px;margin-top:3px;white-space:nowrap}
+.quiet-footer .quiet-footer-contact a.quiet-contact-action:hover{background:#fff;text-decoration:none;color:#0a4049}
+.quiet-footer .quiet-footer-bottom{border-top:1px solid rgba(206,231,224,.18);padding:24px 0 29px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:15px}
+.quiet-footer .quiet-footer-bottom small{color:#aac9c4;font-size:12px;line-height:1.6}
+.quiet-footer .quiet-footer-bottom a{color:#cde5dd;text-decoration:none;font-size:12px}
+.quiet-footer .quiet-footer-bottom a:hover{text-decoration:underline;text-underline-offset:3px}
+.quiet-footer .quiet-footer-links{display:flex;flex-wrap:wrap;gap:22px}
+@media(max-width:1020px){.quiet-footer .quiet-footer-grid{grid-template-columns:1.3fr 1fr 1fr;row-gap:42px}.quiet-footer .quiet-footer-brand{grid-column:1/-1}.quiet-footer .quiet-footer-brand .quiet-brand-slogan{max-width:500px;margin-top:16px}.quiet-footer .quiet-footer-brand .quiet-brand-intro{max-width:570px}}
+@media(max-width:690px){#tarieven.bp-section .bp-card-head{min-height:0}#tarieven.bp-section .bp-benefit{min-height:0}#diensten .service{padding-top:23px}.quiet-final-cta{padding:64px 21px}.quiet-final-cta p{font-size:15px;margin-top:16px}.footer.quiet-footer{padding-top:51px}.quiet-footer .quiet-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 23px;padding-bottom:44px}.quiet-footer .quiet-footer-brand{grid-column:1/-1}.quiet-footer .quiet-footer-col h2{margin-bottom:17px}.quiet-footer .quiet-footer-col nav{gap:12px}.quiet-footer .quiet-footer-contact{gap:13px}.quiet-footer .quiet-footer-bottom{padding:22px 0 28px}.quiet-footer .quiet-footer-links{gap:14px}}
+@media(max-width:380px){.quiet-footer .quiet-footer-grid{grid-template-columns:1fr}.quiet-footer .quiet-footer-brand{grid-column:1}.quiet-final-cta h2{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.quiet-footer a{transition:none!important}}
