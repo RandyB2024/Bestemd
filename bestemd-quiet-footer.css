@@ -59,3 +59,18 @@
 @media(max-width:690px){#tarieven.bp-section .bp-card-head{min-height:0}#tarieven.bp-section .bp-benefit{min-height:0}#diensten .service{padding-top:23px}.quiet-final-cta{padding:64px 21px}.quiet-final-cta p{font-size:15px;margin-top:16px}.footer.quiet-footer{padding-top:51px}.quiet-footer .quiet-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 23px;padding-bottom:44px}.quiet-footer .quiet-footer-brand{grid-column:1/-1}.quiet-footer .quiet-footer-col h2{margin-bottom:17px}.quiet-footer .quiet-footer-col nav{gap:12px}.quiet-footer .quiet-footer-contact{gap:13px}.quiet-footer .quiet-footer-bottom{padding:22px 0 28px}.quiet-footer .quiet-footer-links{gap:14px}}
 @media(max-width:380px){.quiet-footer .quiet-footer-grid{grid-template-columns:1fr}.quiet-footer .quiet-footer-brand{grid-column:1}.quiet-final-cta h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.quiet-footer a{transition:none!important}}
+
+
+/* Document links in every public footer — legal material awaiting final approval */
+.footer-legal{border-top:1px solid rgba(202,230,218,.22);padding:24px 0 25px;margin-top:3px}
+.footer-legal-label{display:block;color:#f0f8f4;font-size:13px;font-weight:800;letter-spacing:.01em;margin-bottom:12px}
+.footer-legal-nav{display:flex;flex-wrap:wrap;column-gap:23px;row-gap:11px;align-items:center}
+.footer-legal-nav a{color:#d2e8df!important;font-size:12px;line-height:1.55;text-decoration:none!important}
+.footer-legal-nav a:hover{text-decoration:underline!important;text-underline-offset:4px}
+.footer-legal-note{color:#a7c7bd;font-size:11px;line-height:1.6;margin:11px 0 0}
+.footer.quiet-footer .quiet-footer-bottom{margin-top:0}
+.footer:not(.quiet-footer) .footer-legal{margin-top:30px}
+.footer:not(.quiet-footer) .footer-legal-label{color:#fff}
+.footer:not(.quiet-footer) .footer-legal-nav a{color:#d2e8df}
+@media(max-width:600px){.footer-legal{padding-top:23px;padding-bottom:24px}.footer-legal-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px;row-gap:14px}.footer-legal-nav a{font-size:12px}}
+@media(max-width:360px){.footer-legal-nav{grid-template-columns:1fr}}
