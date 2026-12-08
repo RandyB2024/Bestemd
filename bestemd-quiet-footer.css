@@ -74,3 +74,22 @@
 .footer:not(.quiet-footer) .footer-legal-nav a{color:#d2e8df}
 @media(max-width:600px){.footer-legal{padding-top:23px;padding-bottom:24px}.footer-legal-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px;row-gap:14px}.footer-legal-nav a{font-size:12px}}
 @media(max-width:360px){.footer-legal-nav{grid-template-columns:1fr}}
+
+
+/* Documenten & beleid 2026-12-08: duidelijke PDF-kaarten, geen rommelige linkregels. */
+.footer-legal{margin-top:8px;padding:31px 0 34px;border-top:1px solid rgba(220,242,235,.16)}
+.footer-legal-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin-bottom:19px}
+.footer-legal .footer-legal-label{display:block;color:#f8fffc;font-size:15px;line-height:1.4;font-weight:800;letter-spacing:-.01em;margin:0}
+.footer-legal-head>a{color:#c5e0d7;font-weight:650;font-size:12px;text-decoration:none}
+.footer-legal-head>a:hover{text-decoration:underline;text-underline-offset:4px}
+.footer-legal .footer-legal-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;max-width:none;align-items:stretch}
+.footer-legal .footer-legal-nav>a{min-height:54px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#e3f2ed!important;border:1px solid rgba(201,232,218,.16);border-radius:11px;background:rgba(255,255,255,.035);font-size:12.5px;font-weight:600;line-height:1.35;text-decoration:none!important;transition:border-color .15s,background .15s}
+.footer-legal .footer-legal-nav>a:hover{background:rgba(218,243,231,.095);border-color:rgba(218,243,231,.4)}
+.footer-legal-pdf{font-size:10px;letter-spacing:.04em;font-weight:800;color:#a6dcd0;flex:none}
+.footer.quiet-footer .quiet-footer-bottom{border-top:1px solid rgba(220,242,235,.16)}
+.footer:not(.quiet-footer) .footer-legal{margin-top:24px;padding-top:29px}
+.footer:not(.quiet-footer) .footer-legal .footer-legal-nav{display:grid}
+.footer:not(.quiet-footer) .footer-legal .footer-legal-nav>a{font-size:12px;color:#e3f2ed}
+@media(max-width:850px){.footer-legal .footer-legal-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.footer-legal{padding-top:27px;padding-bottom:29px}.footer-legal-head{align-items:flex-start;flex-direction:column;gap:6px;margin-bottom:16px}.footer-legal .footer-legal-nav{grid-template-columns:1fr!important;gap:8px}.footer-legal .footer-legal-nav>a{min-height:48px;padding:11px 14px}}
+@media(prefers-reduced-motion:reduce){.footer-legal .footer-legal-nav>a{transition:none}}
