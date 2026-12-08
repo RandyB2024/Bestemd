@@ -1,0 +1,40 @@
+
+/* BESTEMD documents and policy overview — concept documents withheld pending approval. */
+.legal-page{background:#f8faf8;color:#103e49;min-height:75vh}
+.legal-container{width:min(1120px,calc(100% - 44px));margin-inline:auto}
+.legal-hero{padding:90px 0 62px;background:linear-gradient(125deg,#0b3e4c,#11645f);color:#fff}
+.legal-hero h1{max-width:780px;font:800 clamp(36px,4.7vw,62px)/1.13 Manrope,Arial,sans-serif;letter-spacing:-.055em;color:#fff;margin:0 0 18px}
+.legal-hero p{max-width:700px;font-size:17px;line-height:1.75;color:#e0ede8;margin:0}
+.legal-breadcrumb{display:flex;align-items:center;gap:12px;margin:0 0 31px;font-size:13px;color:#c7e4dc}
+.legal-breadcrumb a{color:#fff;text-decoration:none}
+.legal-breadcrumb a:hover{text-decoration:underline}
+.legal-content{padding:62px 0 85px}
+.legal-intro{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:start;margin-bottom:58px}
+.legal-intro p{line-height:1.75;margin:0;color:#44616a;font-size:16px}
+.legal-note{background:#e5f1eb;border:1px solid #d3e6dc;border-radius:17px;padding:24px 27px;color:#164b51;font-size:14px;line-height:1.7}
+.legal-note strong{display:block;color:#0b444d;font-size:15px;margin-bottom:8px}
+.legal-section{margin-top:57px}
+.legal-section h2{color:#0d3d47;font:800 clamp(25px,3vw,34px)/1.2 Manrope,Arial,sans-serif;letter-spacing:-.045em;margin:0 0 19px}
+.legal-section>p{color:#536e72;font-size:15px;line-height:1.7;max-width:740px;margin:0 0 25px}
+.legal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.legal-card{background:#fff;border:1px solid #e1ebe4;border-radius:20px;padding:30px 31px;box-shadow:0 10px 24px rgba(8,63,69,.045);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.legal-card h3{font:800 21px/1.35 Manrope,Arial,sans-serif;letter-spacing:-.025em;color:#0b3e49;margin:0}
+.legal-card p{color:#536a71;font-size:14px;line-height:1.75;margin:0}
+.legal-status{display:inline-flex;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#f3eee1;color:#7a6129;border-radius:99px;padding:7px 12px}
+.legal-card a{color:#086c69;text-underline-offset:3px;font-size:13px;font-weight:800}
+.legal-card .legal-action{background:#0d5459;color:#fff;text-decoration:none;padding:11px 18px;border-radius:99px}
+.legal-card .legal-action:hover{background:#0b7270}
+.legal-btn{font:800 13px Manrope,Arial,sans-serif;border:1px solid #b3d2c7;color:#0c5659;background:#f5fbf7;border-radius:99px;padding:12px 19px;cursor:pointer}
+.legal-btn:hover{background:#e2f1e7}
+.legal-btn:focus-visible{outline:3px solid #13a49c;outline-offset:3px}
+.legal-company{margin-top:66px;padding:31px 35px;background:#eef5f1;border-radius:17px}
+.legal-company h2{font:800 22px Manrope,Arial,sans-serif;margin:0 0 12px;color:#11434b}
+.legal-company p{margin:0;color:#365b62;line-height:1.9;font-size:14px}
+.legal-company a{color:#086c69;text-underline-offset:3px}
+.legal-footer{background:#0b3440;color:#e1eee9;padding:35px 0}
+.legal-footer-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.legal-footer-inner p{font-size:13px;color:#c4ddd6;margin:0;line-height:1.7}
+.legal-footer-inner nav{display:flex;gap:19px;flex-wrap:wrap}
+.legal-footer-inner a{color:#d8eae5;text-decoration:none;font-size:13px}
+.legal-footer-inner a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:780px){.legal-hero{padding:66px 0 49px}.legal-content{padding:46px 0 62px}.legal-intro{grid-template-columns:1fr;gap:21px}.legal-grid{grid-template-columns:1fr}.legal-section{margin-top:42px}.legal-card{padding:25px}.legal-company{margin-top:48px;padding:26px}}
