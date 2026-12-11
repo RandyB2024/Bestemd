@@ -1,0 +1,34 @@
+/* BESTEMD — premium footer 2026-12-11. Scoped to .bestemd-footer only. */
+.footer.bestemd-footer{background:#092f38;color:#d4e5e2;padding:0!important;margin:0}
+.footer.bestemd-footer .bf-wrap{max-width:1220px;width:calc(100% - 64px);margin:0 auto}
+.footer.bestemd-footer .bf-top{display:grid;grid-template-columns:1.55fr .85fr 1.1fr 1.05fr;gap:clamp(26px,4.2vw,72px);padding:76px 0 58px}
+.footer.bestemd-footer .bf-identity{min-width:0}
+.footer.bestemd-footer .bf-wordmark{display:inline-flex;flex-direction:column;align-items:flex-start;color:#fff;text-decoration:none;line-height:1}
+.footer.bestemd-footer .bf-wordmark strong{color:#fff;font:800 clamp(27px,2.4vw,36px)/1.07 Manrope,Arial,sans-serif;letter-spacing:-.055em}
+.footer.bestemd-footer .bf-wordmark small{display:block;color:#a6d6c9;font:700 9px/1.6 Manrope,Arial,sans-serif;letter-spacing:.21em;margin-top:8px}
+.footer.bestemd-footer .bf-slogan{max-width:300px;color:#fff;font:750 22px/1.32 Manrope,Arial,sans-serif;letter-spacing:-.04em;margin:28px 0 13px}
+.footer.bestemd-footer .bf-intro{max-width:320px;color:#a9c5c0;font-size:13px;font-weight:400;line-height:1.75;margin:0}
+.footer.bestemd-footer .bf-col h2{color:#f5fbf8;font:800 13px/1.4 Manrope,Arial,sans-serif;letter-spacing:.015em;margin:4px 0 20px}
+.footer.bestemd-footer .bf-col nav{display:flex!important;flex-direction:column;align-items:flex-start;gap:13px;margin:0!important;padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
+.footer.bestemd-footer .bf-col nav a,.footer.bestemd-footer .bf-contact-link{display:block;padding:0!important;color:#bad2ce!important;font:500 13px/1.45 Manrope,Arial,sans-serif;text-decoration:none!important;letter-spacing:0;white-space:normal;transition:color .18s ease}
+.footer.bestemd-footer .bf-col nav a:hover,.footer.bestemd-footer .bf-contact-link:hover{color:#fff!important;text-decoration:underline!important;text-underline-offset:4px}
+.footer.bestemd-footer .bf-contact{display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.footer.bestemd-footer .bf-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#dcefe5!important;color:#0b4449!important;text-decoration:none!important;padding:12px 19px!important;border-radius:999px;font:800 12px/1.2 Manrope,Arial,sans-serif;margin-top:6px;transition:background .18s ease,transform .18s ease}
+.footer.bestemd-footer .bf-cta:hover{background:#fff!important;transform:translateY(-1px)}
+.footer.bestemd-footer .bf-legal{display:grid;grid-template-columns:175px minmax(0,1fr) auto;gap:22px;align-items:start;border-top:1px solid rgba(208,236,227,.17);padding:27px 0 29px}
+.footer.bestemd-footer .bf-legal h2{font:800 12px/1.5 Manrope,Arial,sans-serif;color:#f5faf7;margin:1px 0 0}
+.footer.bestemd-footer .bf-legal nav{display:flex!important;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:23px;row-gap:12px;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.footer.bestemd-footer .bf-legal nav a{padding:0!important;display:inline;color:#bcd3ce!important;font:500 12px/1.5 Manrope,Arial,sans-serif;text-decoration:none!important;background:transparent!important;border:0!important;min-height:0!important;white-space:normal}
+.footer.bestemd-footer .bf-legal nav a:hover{color:#fff!important;text-decoration:underline!important;text-underline-offset:4px}
+.footer.bestemd-footer .bf-legal-more{font:700 12px/1.5 Manrope,Arial,sans-serif;color:#cce9dd!important;white-space:nowrap;text-decoration:none!important}
+.footer.bestemd-footer .bf-legal-more:hover{color:#fff!important;text-decoration:underline!important}
+.footer.bestemd-footer .bf-bottom{border-top:1px solid rgba(208,236,227,.17);padding:23px 0 27px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.footer.bestemd-footer .bf-bottom small{font:400 12px/1.7 Manrope,Arial,sans-serif;color:#97b9b3}
+.footer.bestemd-footer .bf-bottom-links{display:flex;align-items:center;gap:21px;flex-wrap:wrap}
+.footer.bestemd-footer .bf-bottom-links a{font:500 12px/1.5 Manrope,Arial,sans-serif;text-decoration:none;color:#b7d2ca!important;padding:0}
+.footer.bestemd-footer .bf-bottom-links a:hover{text-decoration:underline;text-underline-offset:4px;color:#fff!important}
+.footer.bestemd-footer a:focus-visible{outline:2px solid #a9e3ce;outline-offset:5px;border-radius:3px}
+@media(max-width:980px){.footer.bestemd-footer .bf-top{grid-template-columns:1.3fr 1fr 1fr;gap:39px 30px;padding:58px 0 45px}.footer.bestemd-footer .bf-identity{grid-column:1/-1}.footer.bestemd-footer .bf-slogan{margin-top:19px}.footer.bestemd-footer .bf-legal{grid-template-columns:150px 1fr;gap:14px 22px}.footer.bestemd-footer .bf-legal-more{grid-column:2}}
+@media(max-width:620px){.footer.bestemd-footer .bf-wrap{width:calc(100% - 40px)}.footer.bestemd-footer .bf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 23px;padding:50px 0 38px}.footer.bestemd-footer .bf-identity{grid-column:1/-1}.footer.bestemd-footer .bf-col h2{margin-bottom:15px}.footer.bestemd-footer .bf-col nav{gap:12px}.footer.bestemd-footer .bf-contact-col{grid-column:1/-1}.footer.bestemd-footer .bf-contact{gap:13px}.footer.bestemd-footer .bf-legal{display:block;padding:24px 0}.footer.bestemd-footer .bf-legal h2{margin:0 0 14px}.footer.bestemd-footer .bf-legal nav{column-gap:18px;row-gap:10px}.footer.bestemd-footer .bf-legal-more{display:inline-block;margin-top:15px}.footer.bestemd-footer .bf-bottom{gap:9px;padding:19px 0 24px}.footer.bestemd-footer .bf-bottom-links{gap:16px}}
+@media(max-width:390px){.footer.bestemd-footer .bf-top{grid-template-columns:1fr;gap:32px}.footer.bestemd-footer .bf-identity,.footer.bestemd-footer .bf-contact-col{grid-column:1}.footer.bestemd-footer .bf-col nav{gap:9px}}
+@media(prefers-reduced-motion:reduce){.footer.bestemd-footer a{transition:none!important}}
