@@ -64,3 +64,12 @@
 @media(max-width:750px){.bp-section{padding:61px 0 75px}.bp-shell{width:calc(100% - 32px)}.bp-grid,.bp-credit-grid{grid-template-columns:1fr;max-width:560px;margin:0 auto;gap:17px}.bp-card{padding:0 27px 27px}.bp-card-head{min-height:0;padding:27px 0 17px}.bp-benefit{min-height:0}.bp-claim{grid-template-columns:1fr;padding:28px;gap:20px}.bp-claim a{justify-self:start}.bp-credit-section{padding:58px 0}.bp-credit{padding:27px}}
 @media(max-width:400px){.bp-claim{padding:24px}.bp-card{padding:0 22px 23px}.bp-heading h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.bp-cta{transition:none}}
+
+
+/* Brons/Zilver/Goud opties — niet-beschikbare functies als beperking markeren */
+.bp-list{margin-top:5px;margin-bottom:25px}
+.bp-list li.bp-unavailable{color:#7b7772}
+.bp-list li.bp-unavailable::before{content:"–";background:#eef0ee;color:#7a8883}
+.bp-card .bp-cta{margin-top:auto}
+.bp-card .bp-list{min-height:110px}
+@media(max-width:750px){.bp-card .bp-list{min-height:0}}
