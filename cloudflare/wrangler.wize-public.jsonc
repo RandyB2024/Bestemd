@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "bestemd-wize-public",
+  "main": "./wize-public-worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "mijnbestemd.nl/api/wize/*", "zone_name": "mijnbestemd.nl" },
+    { "pattern": "www.mijnbestemd.nl/api/wize/*", "zone_name": "mijnbestemd.nl" }
+  ],
+  "secrets": {
+    "required": [
+      "WIZE_SUPABASE_URL",
+      "WIZE_SUPABASE_SERVICE_ROLE_KEY",
+      "WIZE_TURNSTILE_SECRET"
+    ]
+  }
+}
