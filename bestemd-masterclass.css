@@ -1,0 +1,35 @@
+
+/* BESTEMD — Masterclass gelddenken. Aparte public page, no new intake or payments. */
+.master-page{background:#fff;color:#103e49}
+.master-page .master-shell{max-width:1130px;width:calc(100% - 48px);margin:0 auto}
+.master-hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#eef5f0 0%,#faf6ed 68%,#f2e7d8 100%);padding:94px 0 89px}
+.master-hero:after{content:"";position:absolute;right:-110px;top:-150px;width:650px;height:650px;border:1px solid rgba(17,92,91,.095);border-radius:50%;box-shadow:0 0 0 110px rgba(17,92,91,.025);pointer-events:none}
+.master-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:85px}
+.master-kicker{display:block;color:#126a66;font:800 12px/1.5 Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin-bottom:18px}
+.master-page h1,.master-page h2{color:#103e49;font-family:Manrope,sans-serif;letter-spacing:-.055em;line-height:1.11}
+.master-page h1{font-size:clamp(39px,5.1vw,68px);margin:0 0 24px}
+.master-page h2{font-size:clamp(31px,3.8vw,48px);margin:0 0 19px}
+.master-page p{line-height:1.75;color:#526b70}
+.master-lead{font-size:clamp(17px,1.7vw,20px);max-width:630px;margin:0 0 26px}
+.master-details{display:flex;flex-wrap:wrap;gap:9px;margin:27px 0}
+.master-details span{display:inline-flex;align-items:center;background:#fff;border:1px solid #d5e8dc;border-radius:99px;color:#24585a;font-weight:750;font-size:13px;padding:11px 15px}
+.master-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#104c55;color:#fff!important;padding:15px 25px;border-radius:999px;font-weight:800;font-size:14px;min-height:48px;box-shadow:0 9px 23px rgba(16,76,85,.12)}
+.master-btn:hover{background:#11686c}
+.master-btn:focus-visible{outline:3px solid #1e9e9a;outline-offset:3px}
+.master-portrait{background:#dce7df;padding:14px;border-radius:26px;box-shadow:0 20px 50px rgba(10,55,59,.11)}
+.master-portrait img{width:100%;height:440px;display:block;object-fit:cover;object-position:center 25%;border-radius:18px}
+.master-portrait p{margin:12px 9px 3px;color:#345f5d;font-weight:750;font-size:12px}
+.master-about{padding:80px 0 85px}
+.master-columns{display:grid;grid-template-columns:.94fr 1.06fr;gap:80px;align-items:center}
+.master-points{display:grid;gap:16px}
+.master-point{border-bottom:1px solid #e1ece5;padding:0 0 15px}
+.master-point strong{display:block;margin-bottom:6px;color:#134e52;font-size:18px}
+.master-point p{margin:0;font-size:14px}
+.master-join{background:#0b444f;padding:78px 0 80px;color:#fff;text-align:center}
+.master-join h2{color:#fff;margin:0 auto 17px;max-width:800px}
+.master-join p{color:#d8eae4;margin:0 auto 28px;max-width:600px;font-size:16px}
+.master-join .master-btn{background:#fff;color:#0b444f!important}
+.master-join .master-btn:hover{background:#e8f4ec}
+.master-next-note{margin-top:20px!important;color:#bad7cb!important;font-size:13px!important}
+@media(max-width:850px){.master-hero-grid{grid-template-columns:1fr .8fr;gap:32px}.master-portrait img{height:360px}.master-columns{gap:38px}}
+@media(max-width:700px){.master-hero{padding:55px 0 60px}.master-hero-grid,.master-columns{grid-template-columns:1fr;gap:30px}.master-portrait{max-width:460px}.master-portrait img{height:310px}.master-about{padding:56px 0}.master-join{padding:59px 0}.master-details{gap:8px}.master-details span{font-size:12px}}
