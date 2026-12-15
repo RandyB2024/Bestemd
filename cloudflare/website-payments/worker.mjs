@@ -17,9 +17,12 @@ const randomTag=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>Stri
 function readiness(env,sku){
  if(env.PAYMENTS_ENABLED!=='true')throw Error('Betalen is nog niet beschikbaar');
  if(!env.DB)throw Error('Orderopslag is niet ingesteld');
+ if(!env.RESEND_API_KEY)throw Error('Bevestigingsmail niet ingesteld');
+ if(env.TAX_REVIEW_CONFIRMED!=='true')throw Error('Btw-configuratie nog niet vrijgegeven');
+ if(env.FULFILLMENT_READY!=='true')throw Error('Bestelverwerking nog niet vrijgegeven');
  if(!env.STRIPE_API_KEY||!/^(rk|sk)_live_/.test(env.STRIPE_API_KEY))throw Error('Stripe live sleutel is niet ingesteld');
  if(!env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_'))throw Error('Stripe webhook is niet ingesteld');
- const p=PRODUCT[sku];if(!p)throw Error('Ongeldig product');
+ const p=Object.hasOwn(PRODUCT,sku)?PRODUCT[sku]:null;if(!p)throw Error('Ongeldig product');
  const tax=env[p.tax];if(!/^txcd_\d+$/.test(tax||''))throw Error('Product-btw is nog niet ingesteld');
  const digitalTax=sku==='book_bundle'?env.STRIPE_TAX_CODE_EBOOK:null;
  if(sku==='book_bundle'&&!/^txcd_\d+$/.test(digitalTax||''))throw Error('Btw-code e-book ontbreekt');
@@ -31,7 +34,7 @@ async function turnstile(token,request,env){
  if(!env.TURNSTILE_SECRET_KEY)return false;
  const data=new FormData();data.append('secret',env.TURNSTILE_SECRET_KEY);data.append('response',token||'');
  const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:data});
- return response.ok&&!!(await response.json()).success;
+ if(!response.ok)return false;const result=await response.json();return result.success===true&&['mijnbestemd.nl','www.mijnbestemd.nl'].includes(result.hostname);
 }
 async function stripePost(env,path,data,idempotencyKey){
  const body=new URLSearchParams(data);
@@ -47,17 +50,19 @@ async function stripePost(env,path,data,idempotencyKey){
 }
 async function checkout(request,env){
  if(request.method!=='POST')return json({ok:false,error:'Methode niet toegestaan'},405);
- let input;try{input=await request.json()}catch{return json({ok:false,error:'Ongeldig verzoek'},400)}
+ if(!ORIGINS.has(request.headers.get('Origin')||''))return json({ok:false,error:'Ongeldige herkomst'},403);
+ let input;try{const raw=await request.text();if(raw.length>12000)throw Error('too large');input=JSON.parse(raw);if(!input||typeof input!=='object'||Array.isArray(input))throw Error('invalid')}catch{return json({ok:false,error:'Ongeldig verzoek'},400)}
  const sku=truncate(input.sku,60);
  let conf;try{conf=readiness(env,sku)}catch(e){return json({ok:false,error:e.message},503)}
  const name=truncate(input.name,120),email=truncate(input.email,254).toLowerCase();
  const qty=Number(input.quantity||1),key=truncate(input.requestKey,36);
- if(!input.consent||name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!Number.isInteger(qty)||qty<1||qty>conf.p.max||
+ if(input.consent!==true||name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!Number.isInteger(qty)||qty<1||qty>conf.p.max||
   !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key))
   return json({ok:false,error:'Controleer de ingevulde gegevens'},400);
  if(input.website)return json({ok:false,error:'Ongeldige aanvraag'},400);
  let valid=false;try{valid=await turnstile(input.turnstileToken,request,env)}catch{}
  if(!valid)return json({ok:false,error:'Beveiligingscontrole mislukt'},403);
+ if(sku==='masterclass_2027_01_25'&&Date.now()>=Date.parse('2027-01-25T20:00:00+01:00'))return json({ok:false,error:'Aanmelden voor deze editie is gesloten'},409);
  const existing=await env.DB.prepare('SELECT * FROM website_payment_orders WHERE request_key=?').bind(key).first();
  if(existing){
   if(existing.sku!==sku||existing.customer_email!==email||existing.quantity!==qty)return json({ok:false,error:'Dit verzoek is al gebruikt'},409);
@@ -73,8 +78,9 @@ async function checkout(request,env){
   'client_reference_id':oid,
   'customer_email':email,
   'ui_mode':'form',
-  'return_url':'https://www.mijnbestemd.nl/betaling-status.html?session_id={CHECKOUT_SESSION_ID}',
-  'automatic_tax[enabled]':'false',
+  'return_url':'https://mijnbestemd.nl/betaling-status.html?session_id={CHECKOUT_SESSION_ID}',
+  'automatic_tax[enabled]':'true',
+  'adaptive_pricing[enabled]':'false',
   'billing_address_collection':'auto',
   'phone_number_collection[enabled]':'false',
   'submit_type':'auto',
@@ -98,6 +104,7 @@ async function checkout(request,env){
   data['line_items[1][price_data][product_data][tax_code]']=conf.digitalTax;
  }
  if(conf.p.shipping){
+  data['shipping_address_collection[allowed_countries][0]']='NL';
   data['shipping_options[0][shipping_rate_data][type]']='fixed_amount';
   data['shipping_options[0][shipping_rate_data][display_name]']=sku==='book_bundle'?'Gratis verzending':'Verzendkosten paperback';
   data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=sku==='book_bundle'?'0':'440';
@@ -136,17 +143,21 @@ async function webhook(request,env){
  if(!accepted.has(event.type))return json({ok:true});
  const sess=event.data?.object;
  if(!sess?.id||sess.mode!=='payment'||!sess.client_reference_id)return new Response('Invalid session',{status:400});
- const order=await env.DB.prepare('SELECT id,sku,payment_status,stripe_session_id FROM website_payment_orders WHERE id=?')
+ const order=await env.DB.prepare('SELECT id,sku,quantity,unit_amount_cents,payment_status,stripe_session_id FROM website_payment_orders WHERE id=?')
   .bind(sess.client_reference_id).first();
  if(!order||order.stripe_session_id!==sess.id||sess.currency!=='eur')return new Response('Unknown order',{status:400});
+ const expected=order.quantity*order.unit_amount_cents+(order.sku==='book_paperback'?440:0);
+ if(!Number.isSafeInteger(sess.amount_total)||sess.amount_total!==expected||sess.metadata?.order_id!==order.id||sess.metadata?.sku!==order.sku)return new Response('Order mismatch',{status:400});
+ const shipping=sess.collected_information?.shipping_details||sess.shipping_details||null;
  const isPaid=(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded')&&sess.payment_status==='paid';
  const status=isPaid?'paid':event.type==='checkout.session.async_payment_failed'?'failed':event.type==='checkout.session.expired'?'expired':'pending';
  await env.DB.batch([
   env.DB.prepare('INSERT OR IGNORE INTO website_payment_webhook_events(event_id,event_type,stripe_session_id) VALUES (?,?,?)')
    .bind(event.id,event.type,sess.id),
   env.DB.prepare("UPDATE website_payment_orders SET payment_status=CASE WHEN payment_status='paid' THEN 'paid' ELSE ? END,fulfillment_status=CASE WHEN ?='paid' AND fulfillment_status='not_started' THEN 'pending' ELSE fulfillment_status END,stripe_payment_intent_id=COALESCE(?,stripe_payment_intent_id),shipping_address_json=COALESCE(?,shipping_address_json),paid_at=CASE WHEN ?='paid' THEN COALESCE(paid_at,datetime('now')) ELSE paid_at END,updated_at=datetime('now') WHERE id=?")
-   .bind(status,status,typeof sess.payment_intent==='string'?sess.payment_intent:null,sess.shipping_details?JSON.stringify(sess.shipping_details).slice(0,4000):null,status,order.id)
+   .bind(status,status,typeof sess.payment_intent==='string'?sess.payment_intent:null,shipping?JSON.stringify(shipping):null,status,order.id)
  ]);
+ if(isPaid)await env.DB.prepare("INSERT OR IGNORE INTO website_payment_mail_outbox(order_id) SELECT id FROM website_payment_orders WHERE id=? AND payment_status='paid'").bind(order.id).run();
  return json({ok:true});
 }
 async function sessionStatus(request,env){
@@ -156,11 +167,29 @@ async function sessionStatus(request,env){
  if(!row)return json({ok:false,error:'Sessie onbekend'},404);
  return json({ok:true,status:row.payment_status});
 }
-export default {async fetch(request,env){
+async function flushPaymentMail(env){
+ if(!env.DB||!env.RESEND_API_KEY)return;
+ const rows=await env.DB.prepare("SELECT o.id,o.sku,o.quantity,o.customer_name,o.customer_email,o.unit_amount_cents,m.created_at FROM website_payment_mail_outbox m JOIN website_payment_orders o ON o.id=m.order_id WHERE m.sent_at IS NULL AND o.payment_status='paid' AND m.created_at>datetime('now','-23 hours') ORDER BY m.created_at LIMIT 20").all();
+ for(const o of rows.results||[]){
+  const p=PRODUCT[o.sku];if(!p)continue;
+  const total=(o.quantity*o.unit_amount_cents+(o.sku==='book_paperback'?440:0))/100;
+  const master=o.sku==='masterclass_2027_01_25';
+  const lines=['Beste '+o.customer_name+',','','We hebben je betaling ontvangen.','',p.label,'Aantal: '+o.quantity,'Betaald: '+new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(total),'Referentie: '+o.id,'',master?'Masterclass: maandag 25 januari 2027 om 20.00 uur (Nederlandse tijd). De praktische informatie volgt afzonderlijk.':'We nemen je bestelling in behandeling. Je ontvangt afzonderlijk informatie over levering.','','Met vriendelijke groet,','Team BESTEMD'];
+  try{
+   const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'bestemd-payment-'+o.id},body:JSON.stringify({from:'BESTEMD <website@mijnbestemd.nl>',to:[o.customer_email],reply_to:'info@mijnbestemd.nl',subject:master?'BESTEMD | Betaling masterclass ontvangen':'BESTEMD | Betaling boek ontvangen',text:lines.join('\n')}),signal:AbortSignal.timeout(10000)});
+   if(!response.ok)continue;
+   const result=await response.json();if(!result.id)continue;
+   await env.DB.prepare("UPDATE website_payment_mail_outbox SET sent_at=datetime('now'),provider_id=? WHERE order_id=? AND sent_at IS NULL").bind(result.id,o.id).run();
+  }catch{console.error('Payment receipt pending');}
+ }
+}
+export default {async scheduled(_event,env,ctx){ctx.waitUntil(flushPaymentMail(env));},async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('Origin')||'';
+ if(!ORIGINS.has(url.origin))return json({ok:false,error:'Ongeldige host'},403);
  if(url.pathname==='/api/payments/stripe-webhook')return webhook(request,env);
  if(!ORIGINS.has(url.origin))return json({ok:false,error:'Ongeldige host'},403);
  if(url.pathname==='/api/payments/checkout')return checkout(request,env);
- if(url.pathname==='/api/payments/status')return sessionStatus(request,env);
+ if(url.pathname==='/api/payments/status'&&request.method==='GET')return sessionStatus(request,env);
+ if(url.pathname==='/api/payments/config'&&request.method==='GET'){const pk=env.STRIPE_PUBLISHABLE_KEY||'';return json({ok:true,enabled:env.PAYMENTS_ENABLED==='true'&&env.TAX_REVIEW_CONFIRMED==='true'&&env.FULFILLMENT_READY==='true'&&!!env.RESEND_API_KEY&&/^pk_live_/.test(pk),publishableKey:pk});}
  return json({ok:false,error:'Niet gevonden'},404);
 }};
