@@ -1,0 +1,22 @@
+{
+  "name": "bestemd-website-payments",
+  "main": "worker.mjs",
+  "account_id": "17761af8577d206f2aae1d780c7d7b1c",
+  "compatibility_date": "2026-11-09",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bestemd-website-payments",
+      "database_id": "cc735ce6-9ad4-4f01-a930-50a8e80ea8fe",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "PAYMENTS_ENABLED": "false",
+    "TAX_REVIEW_CONFIRMED": "false",
+    "FULFILLMENT_READY": "false",
+    "STRIPE_TAX_BEHAVIOR": "inclusive"
+  }
+}
