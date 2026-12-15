@@ -45,3 +45,24 @@
 .master-promo .master-promo-link{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;background:#0c5158;color:#fff!important;padding:12px 19px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:800}
 .master-promo .master-promo-link:hover{background:#0b686a}
 @media(max-width:720px){.master-promo{padding:39px 0 45px}.master-promo .master-promo-inner{padding:26px;flex-direction:column;align-items:flex-start;gap:19px}.master-promo .master-promo-link{width:100%}}
+
+
+/* Homepage: event presentation, distinct from the coaching offer */
+.master-promo.master-event{padding:42px 0 70px;background:#f6faf7}
+.master-event .master-event-card{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:26px;align-items:center;padding:30px 34px;background:#fff;border:1px solid #dfece4;border-radius:22px;box-shadow:0 12px 30px rgba(10,66,67,.055)}
+.master-event .master-event-date{background:#0b4550;border-radius:16px;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:13px 10px;color:#fff;text-align:center}
+.master-event .master-event-day{font:800 44px/1 Manrope,Arial,sans-serif;letter-spacing:-.05em}
+.master-event .master-event-month{font:800 15px/1.5 Manrope,Arial,sans-serif;letter-spacing:.13em;color:#d4ede4;margin-top:3px}
+.master-event .master-event-year{font:650 12px/1.4 Manrope,Arial,sans-serif;color:#bcd8d0}
+.master-event .master-event-main{min-width:0}
+.master-event .master-event-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#176d65;margin-bottom:12px}
+.master-event .master-event-dot{width:7px;height:7px;border-radius:50%;background:#27947c}
+.master-event h2{color:#103e49;font-size:clamp(22px,2.4vw,31px);line-height:1.2;letter-spacing:-.047em;margin:0 0 9px}
+.master-event .master-event-main>p{margin:0 0 14px;max-width:560px;color:#587071;font-size:14px;line-height:1.65}
+.master-event .master-event-details{display:flex;gap:9px 20px;align-items:center;flex-wrap:wrap;font-size:12px;color:#28665f;font-weight:750}
+.master-event .master-event-actions{display:flex;flex-direction:column;gap:12px;align-items:center}
+.master-event .master-promo-link{min-width:130px;gap:9px;margin:0;white-space:nowrap;padding:14px 22px}
+.master-event .master-event-info{font-size:12px;font-weight:750;color:#126560;text-decoration:none}
+.master-event .master-event-info:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:940px){.master-event .master-event-card{grid-template-columns:95px minmax(0,1fr);gap:22px}.master-event .master-event-actions{grid-column:2;align-items:flex-start;flex-direction:row;gap:20px}.master-event .master-event-date{min-height:113px}}
+@media(max-width:650px){.master-promo.master-event{padding:35px 0 51px}.master-event .master-event-card{grid-template-columns:78px minmax(0,1fr);padding:21px;gap:16px;border-radius:18px}.master-event .master-event-date{min-height:92px;border-radius:13px}.master-event .master-event-day{font-size:35px}.master-event .master-event-month{font-size:12px}.master-event .master-event-year{font-size:11px}.master-event .master-event-label{margin-bottom:8px}.master-event h2{font-size:23px}.master-event .master-event-main>p{font-size:13px}.master-event .master-event-actions{grid-column:1/-1;align-items:stretch;display:flex;flex-direction:column;gap:13px}.master-event .master-promo-link{width:100%;margin:0}.master-event .master-event-info{text-align:center}}
