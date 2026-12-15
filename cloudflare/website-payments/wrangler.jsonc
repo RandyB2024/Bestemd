@@ -17,7 +17,10 @@
     "PAYMENTS_ENABLED": "false",
     "TAX_REVIEW_CONFIRMED": "false",
     "FULFILLMENT_READY": "false",
-    "STRIPE_TAX_BEHAVIOR": "inclusive"
+    "STRIPE_TAX_BEHAVIOR": "inclusive",
+    "STRIPE_TAX_CODE_BOOK": "txcd_35010000",
+    "STRIPE_TAX_CODE_EBOOK": "txcd_10302000",
+    "STRIPE_TAX_CODE_MASTERCLASS": "txcd_20060045"
   },
   "routes": [
     {
