@@ -12,7 +12,34 @@ function loadWidget(){
  });
  return scriptPromise;
 }
+// Only the two designated sales pages can switch to payment mode.
+const salesPage=location.pathname==='/boek.html'?'book':location.pathname==='/masterclass-geld.html'?'masterclass':null;
+const paymentConfig=salesPage?fetch('/api/payments/config',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+let stripeLoader;
+function loadStripe(){
+ if(typeof window.Stripe==='function')return Promise.resolve();
+ return stripeLoader||=new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src='https://js.stripe.com/clover/stripe.js';s.async=true;s.onload=resolve;s.onerror=()=>reject(Error('Stripe kan niet worden geladen.'));document.head.append(s);
+ });
+}
 document.querySelectorAll('form[data-type]').forEach(form=>{
+ const isSale=(salesPage==='book'&&form.dataset.type==='book')||(salesPage==='masterclass'&&form.dataset.type==='contact'&&form.elements.namedItem('message')?.value?.startsWith('AANMELDING MASTERCLASS:'));
+ let payment=null,mounted=false;
+ const paymentBlock=document.createElement('section');
+ paymentBlock.hidden=true;
+ const paymentStatus=document.createElement('p');paymentStatus.setAttribute('role','status');paymentStatus.setAttribute('aria-live','polite');
+ const paymentMount=document.createElement('div');
+ paymentBlock.append(paymentMount,paymentStatus);
+ if(isSale){
+  form.after(paymentBlock);
+  paymentConfig.then(c=>{
+   if(!c?.enabled||!/^pk_live_[A-Za-z0-9]+$/.test(c.publishableKey||''))return;
+   payment=c;
+   submit.textContent='Verder naar betalen';
+   const intro=form.querySelector('h3 + p');if(intro)intro.textContent='Vul je gegevens in en betaal veilig via Stripe.';
+   const small=form.querySelector('.b-small,.mc-smallprint');if(small)small.textContent='Je ontvangt een betalingsbevestiging na ontvangst van je betaling.';
+  });
+ }
  let sending=false,widgetId=null,token='',requestKey=crypto.randomUUID();
  const status=form.querySelector('[role="status"]'),submit=form.querySelector('button[type="submit"]');
  const widget=document.createElement('div');widget.className='bestemd-website-turnstile';widget.style.margin='14px 0';
@@ -21,7 +48,7 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
   widgetId=window.turnstile.render(widget,{sitekey:key,appearance:'always',theme:'light',callback:value=>{token=value},'expired-callback':()=>{token=''},'error-callback':()=>{token='';if(status)status.textContent='Beveiligingscontrole kon niet worden geladen.'}});
  }).catch(()=>{if(status)status.textContent='Beveiligingscontrole niet beschikbaar. Probeer later opnieuw.'});
  form.addEventListener('submit',async event=>{
-  event.preventDefault();if(sending||!form.reportValidity())return;
+  event.preventDefault();if(sending||mounted||!form.reportValidity())return;
   if(!token){if(status)status.textContent='Bevestig eerst de Cloudflare-beveiligingscontrole.';return;}
   const data={type:form.dataset.type,consent:false,requestKey,turnstileToken:token};
   for(const [name,value]of new FormData(form))data[name]=typeof value==='string'?value.trim():value;
@@ -31,11 +58,40 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
   sending=true;submit.disabled=true;if(status)status.textContent='Veilig opslaan…';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
+   if(isSale&&payment){
+    const formats={paperback:'book_paperback',ebook:'book_ebook',bundle:'book_bundle'};
+    const sku=salesPage==='masterclass'?'masterclass_2027_01_25':formats[data.book_format];
+    if(!sku)throw Error('Kies een geldige uitvoering.');
+    if(status)status.textContent='Beveiligd betaalformulier openen…';
+    await loadStripe();
+    const response=await fetch('/api/payments/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),name:data.name,email:data.email,consent:data.consent,website:data.website,requestKey,turnstileToken:token}),signal:controller.signal});
+    const result=await response.json();
+    if(!response.ok||!result.ok||!result.client_secret)throw Error(result.error||'Betalen is niet beschikbaar.');
+    const stripe=window.Stripe(payment.publishableKey);
+    const checkout=stripe.initCheckoutFormSdk({clientSecret:Promise.resolve(result.client_secret),appearance:{theme:'stripe',variables:{colorPrimary:'#0a555b',borderRadius:'10px',fontFamily:'Arial, sans-serif'}}});
+    const loaded=await checkout.loadActions();
+    if(loaded.type!=='success')throw Error('Betaalformulier kon niet worden gestart.');
+    const embedded=checkout.createForm({layout:'expanded'});
+    let confirming=false;
+    embedded.on('confirm',async e=>{
+     if(confirming)return;confirming=true;paymentStatus.textContent='Betaling verwerken…';
+     try{
+      const r=await loaded.actions.confirm({formConfirmEvent:e});
+      if(r?.type==='error')paymentStatus.textContent=r.error?.message||'Betaling niet bevestigd.';
+      else paymentStatus.textContent='Controleer je betaalstatus. Wacht op bevestiging.';
+     }catch{paymentStatus.textContent='Betaling niet bevestigd. Controleer je betaalstatus voordat je opnieuw betaalt.';}
+     finally{confirming=false;}
+    });
+    paymentBlock.hidden=false;
+    try{embedded.mount(paymentMount);}catch(e){paymentBlock.hidden=true;throw e;}
+    mounted=true;form.hidden=true;form.style.display='none';paymentBlock.scrollIntoView({block:'start',behavior:'smooth'});
+    return;
+   }
    const response=await fetch('/api/website/intake',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(data),signal:controller.signal});
    const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||'Ontvangst niet bevestigd');
    if(status)status.textContent=result.notice||'Je aanvraag is opgeslagen.';
    requestKey=crypto.randomUUID();form.reset();
   }catch(error){if(status)status.textContent=error.message||'Opslaan niet bevestigd. Probeer opnieuw.';}
-  finally{clearTimeout(timer);sending=false;submit.disabled=false;token='';if(widgetId!==null&&window.turnstile)window.turnstile.reset(widgetId)}
+  finally{clearTimeout(timer);sending=false;submit.disabled=mounted;token='';if(isSale&&payment&&!mounted)requestKey=crypto.randomUUID();if(!mounted&&widgetId!==null&&window.turnstile)window.turnstile.reset(widgetId)}
  });
 });
