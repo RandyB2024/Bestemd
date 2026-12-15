@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veilig afrekenen | BESTEMD</title>
+<meta name="stripe-publishable-key" content="REPLACE_WITH_STRIPE_PUBLISHABLE_KEY">
+<meta name="bestemd-turnstile-sitekey" content="REPLACE_WITH_CLOUDFLARE_TURNSTILE_SITE_KEY">
+<script src="https://js.stripe.com/dahlia/stripe.js"></script>
+<style>
+:root{color-scheme:light;font-family:Manrope,system-ui,Arial,sans-serif;color:#103e49;background:#f4f8f4}*{box-sizing:border-box}
+body{margin:0;padding:24px}main{max-width:760px;margin:48px auto;background:#fff;border:1px solid #dfece5;border-radius:22px;padding:clamp(23px,5vw,50px);box-shadow:0 12px 40px rgba(8,55,61,.05)}
+h1{font-size:clamp(27px,4vw,41px);letter-spacing:-.05em;line-height:1.13;margin:0 0 15px}
+p{color:#567073;line-height:1.6}header{margin-bottom:24px}.brand{font-weight:850;font-size:19px;color:#0c4c56;text-decoration:none}
+label{display:block;color:#214e54;font-size:13px;font-weight:750;margin:15px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #ccdfd3;border-radius:10px;font:inherit;background:white}
+button{border:0;border-radius:999px;background:#0a555b;color:white;padding:13px 22px;font:750 14px Manrope,system-ui;cursor:pointer;margin-top:18px}button:disabled{opacity:.55;cursor:not-allowed}
+.checkbox{display:flex;align-items:flex-start;gap:12px;margin:18px 0}.checkbox input{width:auto;margin:3px 0}
+#checkout-form{margin-top:22px;min-height:80px}[hidden]{display:none!important}.status{min-height:22px;color:#176961;font-size:13px}
+a{color:#0b6265}.help{font-size:12px}.trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+</style></head><body>
+<main><header><a class="brand" href="/">BESTEMD.</a><h1>Veilig betalen</h1><p>Vul je gegevens in en rond je bestelling af via het beveiligde betaalformulier.</p></header>
+<form id="checkout-identity" autocomplete="on">
+<label for="item">Product</label><select name="sku" id="item" required>
+<option value="masterclass_2027_01_25">Masterclass – € 29,50</option>
+<option value="book_ebook">Kompas – e-book – € 13,99</option>
+<option value="book_paperback">Kompas – paperback – € 23,99 + € 4,40 verzending</option>
+<option value="book_bundle">Kompas – boek + e-book – € 37,98 (gratis verzending)</option>
+</select>
+<label for="quantity">Aantal</label><input id="quantity" name="quantity" type="number" min="1" max="20" value="1" required>
+<label for="name">Naam</label><input id="name" name="name" maxlength="120" autocomplete="name" required>
+<label for="email">E-mailadres</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+<div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="checkout-turnstile"></div>
+<label class="checkbox"><input type="checkbox" name="consent" required><span>Ik geef toestemming om mijn gegevens voor deze bestelling te verwerken.</span></label>
+<button type="submit" id="prepare-checkout">Verder naar betalen</button>
+<p class="status" id="checkout-status" role="status" aria-live="polite"></p>
+</form>
+<div id="checkout-form" hidden aria-label="Stripe-betaalformulier"></div>
+<p class="help">De bestelling wordt pas verwerkt nadat Stripe de betaling bevestigt.</p>
+</main>
+<script src="embedded-checkout.js" defer></script></body></html>
