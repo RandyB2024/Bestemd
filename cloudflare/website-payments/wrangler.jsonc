@@ -18,5 +18,21 @@
     "TAX_REVIEW_CONFIRMED": "false",
     "FULFILLMENT_READY": "false",
     "STRIPE_TAX_BEHAVIOR": "inclusive"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "mijnbestemd.nl/api/payments/*",
+      "zone_name": "mijnbestemd.nl"
+    },
+    {
+      "pattern": "www.mijnbestemd.nl/api/payments/*",
+      "zone_name": "mijnbestemd.nl"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
+  "keep_vars": true
 }
