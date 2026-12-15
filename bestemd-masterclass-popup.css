@@ -1,0 +1,34 @@
+/* BESTEMD — masterclass popup, reversible and scoped. */
+.bem-overlay[hidden]{display:none!important}
+.bem-overlay{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,31,37,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:bem-fade .32s ease both}
+.bem-dialog{position:relative;width:min(760px,100%);max-height:min(92dvh,780px);overflow-y:auto;overscroll-behavior:contain;border-radius:26px;background:#fcfaf6;box-shadow:0 32px 95px rgba(0,22,27,.3);display:grid;grid-template-columns:210px minmax(0,1fr);animation:bem-appear .38s cubic-bezier(.16,1,.3,1) both}
+.bem-visual{background:linear-gradient(150deg,#0d535b,#08343e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:34px 27px;min-height:426px}
+.bem-visual-brand{font:800 17px/1.2 Manrope,Arial,sans-serif;letter-spacing:-.03em}
+.bem-visual-brand small{display:block;color:#a8d7ce;font:700 9px/1.5 Manrope,Arial,sans-serif;letter-spacing:.13em;margin-top:6px}
+.bem-date{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 12px;border-top:1px solid rgba(255,255,255,.23);border-bottom:1px solid rgba(255,255,255,.23)}
+.bem-date strong{font:800 82px/.98 Manrope,Arial,sans-serif;letter-spacing:-.07em}
+.bem-date span{font:800 21px/1.5 Manrope,Arial,sans-serif;letter-spacing:.17em}
+.bem-date small{font:600 16px/1.4 Manrope,Arial,sans-serif;color:#c5e0dc}
+.bem-visual-caption{font:650 13px/1.5 Manrope,Arial,sans-serif;color:#d4ede7}
+.bem-content{padding:57px 49px 40px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.bem-eyebrow{color:#147a6c;font:800 11px/1.4 Manrope,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:21px}
+.bem-dialog h2{color:#103b45;font:800 clamp(31px,3.8vw,45px)/1.12 Manrope,Arial,sans-serif;letter-spacing:-.055em;margin:0 0 20px;max-width:455px}
+.bem-desc{font:400 16px/1.7 Manrope,Arial,sans-serif;color:#536d6d;margin:0 0 23px;max-width:400px}
+.bem-time{display:flex;align-items:center;gap:8px;font:750 13px/1.5 Manrope,Arial,sans-serif;color:#165f5d;margin:0 0 27px}
+.bem-time svg{flex:none}
+.bem-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;width:100%}
+.bem-primary{background:#0b5058;color:#fff!important;padding:14px 22px;min-height:47px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important;font:800 13px/1.3 Manrope,Arial,sans-serif;box-shadow:0 8px 18px rgba(11,80,88,.12)}
+.bem-primary:hover{background:#0e6b6c}
+.bem-secondary{color:#195e60!important;text-decoration:none!important;font:750 13px/1.4 Manrope,Arial,sans-serif;padding:10px 0}
+.bem-secondary:hover{text-decoration:underline!important;text-underline-offset:4px}
+.bem-dismiss{margin-top:22px;border:0;background:transparent;color:#73898b;font:600 12px/1.4 Manrope,Arial,sans-serif;padding:4px 0;cursor:pointer}
+.bem-dismiss:hover{text-decoration:underline}
+.bem-close{position:absolute;z-index:2;right:17px;top:17px;border:1px solid #dfece7;width:35px;height:35px;border-radius:50%;background:#fff;color:#15565e;display:grid;place-items:center;cursor:pointer;font-size:23px;line-height:1}
+.bem-close:hover{background:#eef6f1}
+.bem-overlay a:focus-visible,.bem-overlay button:focus-visible{outline:3px solid #21aa9d;outline-offset:3px}
+body.bem-modal-open{overflow:hidden}
+@keyframes bem-fade{from{opacity:0}to{opacity:1}}
+@keyframes bem-appear{from{transform:translateY(17px) scale(.98);opacity:.5}to{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:680px){.bem-overlay{padding:13px;align-items:center}.bem-dialog{grid-template-columns:1fr;border-radius:21px;max-height:92dvh}.bem-visual{min-height:0;padding:17px 24px;flex-direction:row;align-items:center;gap:12px}.bem-visual-brand{font-size:15px}.bem-visual-brand small{font-size:8px}.bem-date{padding:0 10px;border:0;flex-direction:row;gap:4px}.bem-date strong{font-size:35px}.bem-date span{font-size:12px}.bem-date small{font-size:11px}.bem-visual-caption{display:none}.bem-content{padding:32px 26px 26px}.bem-dialog h2{font-size:clamp(29px,7vw,39px);margin-bottom:13px}.bem-eyebrow{margin-bottom:12px}.bem-desc{font-size:14px;margin-bottom:13px}.bem-time{margin-bottom:18px}.bem-close{top:73px;right:13px}.bem-actions{gap:8px}.bem-primary{min-width:140px}.bem-dismiss{margin-top:16px}}
+@media(max-width:385px){.bem-visual{padding:14px}.bem-content{padding:26px 21px 23px}.bem-visual-brand small{display:none}.bem-primary{width:100%}.bem-secondary{padding-left:3px}}
+@media(prefers-reduced-motion:reduce){.bem-overlay,.bem-dialog{animation:none!important}}
