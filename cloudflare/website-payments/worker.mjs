@@ -61,7 +61,7 @@ async function checkout(request,env){
  const existing=await env.DB.prepare('SELECT * FROM website_payment_orders WHERE request_key=?').bind(key).first();
  if(existing){
   if(existing.sku!==sku||existing.customer_email!==email||existing.quantity!==qty)return json({ok:false,error:'Dit verzoek is al gebruikt'},409);
-  if(existing.stripe_session_url)return json({ok:true,url:existing.stripe_session_url,orderId:existing.id});
+  // Embedded form secrets must not be replayed to a different browser. Start a fresh request instead.
   return json({ok:false,error:'Een eerdere aanvraag wordt nog verwerkt. Probeer opnieuw met een nieuwe aanvraag.'},409);
  }
  const oid=crypto.randomUUID();
@@ -107,10 +107,10 @@ async function checkout(request,env){
  if(sku==='masterclass_2027_01_25'&&Date.now()>=Date.parse('2027-01-25T20:00:00+01:00'))return json({ok:false,error:'Aanmelden voor deze editie is gesloten'},409);
  try{
   const session=await stripePost(env,'checkout/sessions',data,'bestemd-order-'+oid);
-  if(!session.id||!session.url||!session.livemode)throw Error('Stripe gaf geen geldige live-betaalsessie terug');
-  await env.DB.prepare("UPDATE website_payment_orders SET stripe_session_id=?,stripe_session_url=?,payment_status='checkout_open',updated_at=datetime('now') WHERE id=?")
-   .bind(session.id,session.url,oid).run();
-  return json({ok:true,url:session.url,orderId:oid});
+  if(!session.id||!session.client_secret||!session.livemode)throw Error('Stripe gaf geen geldige live-betaalsessie terug');
+  await env.DB.prepare("UPDATE website_payment_orders SET stripe_session_id=?,stripe_session_url=NULL,payment_status='checkout_open',updated_at=datetime('now') WHERE id=?")
+   .bind(session.id,oid).run();
+  return json({ok:true,client_secret:session.client_secret,orderId:oid});
  }catch{return json({ok:false,error:'Betaalpagina kon niet worden geopend. Er is niets afgeschreven.'},502)}
 }
 async function verifiedStripeEvent(request,secret){
