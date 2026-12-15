@@ -136,7 +136,7 @@ async function webhook(request,env){
  await env.DB.batch([
   env.DB.prepare('INSERT OR IGNORE INTO website_payment_webhook_events(event_id,event_type,stripe_session_id) VALUES (?,?,?)')
    .bind(event.id,event.type,sess.id),
-  env.DB.prepare("UPDATE website_payment_orders SET payment_status=CASE WHEN payment_status='paid' THEN 'paid' ELSE ? END,fulfillment_status=CASE WHEN ?='paid' THEN 'pending' ELSE fulfillment_status END,stripe_payment_intent_id=COALESCE(?,stripe_payment_intent_id),shipping_address_json=COALESCE(?,shipping_address_json),paid_at=CASE WHEN ?='paid' THEN COALESCE(paid_at,datetime('now')) ELSE paid_at END,updated_at=datetime('now') WHERE id=?")
+  env.DB.prepare("UPDATE website_payment_orders SET payment_status=CASE WHEN payment_status='paid' THEN 'paid' ELSE ? END,fulfillment_status=CASE WHEN ?='paid' AND fulfillment_status='not_started' THEN 'pending' ELSE fulfillment_status END,stripe_payment_intent_id=COALESCE(?,stripe_payment_intent_id),shipping_address_json=COALESCE(?,shipping_address_json),paid_at=CASE WHEN ?='paid' THEN COALESCE(paid_at,datetime('now')) ELSE paid_at END,updated_at=datetime('now') WHERE id=?")
    .bind(status,status,typeof sess.payment_intent==='string'?sess.payment_intent:null,sess.shipping_details?JSON.stringify(sess.shipping_details).slice(0,4000):null,status,order.id)
  ]);
  return json({ok:true});
