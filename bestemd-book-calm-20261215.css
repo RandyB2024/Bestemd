@@ -100,3 +100,13 @@
 @media(max-width:740px){.b-page .b-story-card{grid-template-columns:1fr;min-height:0}.b-page .b-story-book{height:250px;width:280px}.b-page .b-steps-section{padding:53px 0}.b-page .b-step-list{gap:10px}.b-page .b-step-list li{min-height:112px}}
 @media(max-width:520px){.b-page .b-step-list{grid-template-columns:1fr}.b-page .b-step-list li,.b-page .b-step-list li:nth-child(7){grid-column:auto;min-height:0;padding:17px 16px}.b-page .b-order-tagline span{margin-left:0;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.b-page .b-step-list li,.b-page .b-story-book,.b-page .b-steps-cta span{transition:none!important}.b-page .b-step-list li:hover,.b-page .b-story-card:hover .b-story-book{transform:none!important}}
+
+/* Author section: after order form, immediately above FAQ. */
+.b-page .b-author-line{padding:60px 0 62px;background:#fff}
+.b-page .b-author-inner{grid-template-columns:1.15fr .85fr;align-items:center;gap:clamp(35px,6vw,80px);padding-top:0;border-top:0}
+.b-page .b-author-copy{padding:8px 0}
+.b-page .b-author-inner h2{font-size:clamp(30px,3.8vw,43px);margin:0 0 15px}
+.b-page .b-author-inner p{font-size:15px;line-height:1.8;max-width:580px}
+.b-page .b-author-photo-wrap{width:100%;display:flex;justify-content:center;align-items:center;border-radius:22px;background:linear-gradient(130deg,#eef3f1,#f8f5eb);padding:16px;min-height:235px;overflow:hidden}
+.b-page .b-author-photo{display:block;width:min(100%,345px);height:250px;object-fit:cover;object-position:center 25%;border-radius:15px}
+@media(max-width:740px){.b-page .b-author-line{padding:45px 0}.b-page .b-author-inner{grid-template-columns:1fr;gap:23px}.b-page .b-author-photo-wrap{min-height:210px}.b-page .b-author-photo{height:220px}}
