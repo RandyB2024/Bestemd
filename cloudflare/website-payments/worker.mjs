@@ -6,7 +6,7 @@ const PRODUCT={
   masterclass_2027_01_25:{label:'Masterclass: Verbreek je toxische relatie met geld',cents:2950,max:1,tax:'STRIPE_TAX_CODE_MASTERCLASS',shipping:false},
   book_ebook:{label:'Kompas voor een rijker leven — e-book',cents:1399,max:20,tax:'STRIPE_TAX_CODE_EBOOK',shipping:false},
   book_paperback:{label:'Kompas voor een rijker leven — paperback',cents:2399,max:20,tax:'STRIPE_TAX_CODE_BOOK',shipping:true},
-  book_bundle:{label:'Kompas voor een rijker leven — paperback + e-book',cents:3798,max:20,tax:'STRIPE_TAX_CODE_BUNDLE',shipping:true}
+  book_bundle:{label:'Kompas voor een rijker leven — paperback + e-book',cents:3798,max:20,tax:'STRIPE_TAX_CODE_BOOK',shipping:true}
 };
 const encoder=new TextEncoder();
 const json=(obj,status=200,extra={})=>new Response(JSON.stringify(obj),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...extra}});
@@ -21,11 +21,11 @@ function readiness(env,sku){
  if(!env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_'))throw Error('Stripe webhook is niet ingesteld');
  const p=PRODUCT[sku];if(!p)throw Error('Ongeldig product');
  const tax=env[p.tax];if(!/^txcd_\d+$/.test(tax||''))throw Error('Product-btw is nog niet ingesteld');
+ const digitalTax=sku==='book_bundle'?env.STRIPE_TAX_CODE_EBOOK:null;
+ if(sku==='book_bundle'&&!/^txcd_\d+$/.test(digitalTax||''))throw Error('Btw-code e-book ontbreekt');
  const behavior=env.STRIPE_TAX_BEHAVIOR;
- if(!['inclusive','exclusive'].includes(behavior))throw Error('Btw-instellingen zijn nog niet bevestigd');
- if(sku==='book_paperback'&&!Number.isSafeInteger(Number(env.PAPERBACK_SHIPPING_CENTS)))throw Error('Verzendkosten voor paperback ontbreken');
- if(sku==='book_paperback'&&Number(env.PAPERBACK_SHIPPING_CENTS)<0)throw Error('Ongeldige verzendkosten');
- return {p,tax,behavior};
+ if(behavior!=='inclusive')throw Error('Alle catalogusprijzen moeten inclusief btw zijn');
+ return {p,tax,behavior,digitalTax};
 }
 async function turnstile(token,request,env){
  if(!env.TURNSTILE_SECRET_KEY)return false;
@@ -78,7 +78,7 @@ async function checkout(request,env){
   'billing_address_collection':'required',
   'line_items[0][quantity]':String(qty),
   'line_items[0][price_data][currency]':'eur',
-  'line_items[0][price_data][unit_amount]':String(conf.p.cents),
+  'line_items[0][price_data][unit_amount]':String(sku==='book_bundle'?2399:conf.p.cents),
   'line_items[0][price_data][tax_behavior]':conf.behavior,
   'line_items[0][price_data][product_data][name]':conf.p.label,
   'line_items[0][price_data][product_data][tax_code]':conf.tax,
@@ -86,15 +86,22 @@ async function checkout(request,env){
   'metadata[sku]':sku,
   'payment_intent_data[metadata][order_id]':oid
  };
+ if(sku==='book_bundle'){
+  data['line_items[0][price_data][product_data][name]']='Kompas voor een rijker leven — paperback';
+  data['line_items[1][quantity]']=String(qty);
+  data['line_items[1][price_data][currency]']='eur';
+  data['line_items[1][price_data][unit_amount]']='1399';
+  data['line_items[1][price_data][tax_behavior]']='inclusive';
+  data['line_items[1][price_data][product_data][name]']='Kompas voor een rijker leven — e-book';
+  data['line_items[1][price_data][product_data][tax_code]']=conf.digitalTax;
+ }
  if(conf.p.shipping){
   data['shipping_address_collection[allowed_countries][0]']='NL';
- }
- if(sku==='book_paperback'){
   data['shipping_options[0][shipping_rate_data][type]']='fixed_amount';
-  data['shipping_options[0][shipping_rate_data][display_name]']='Verzendkosten paperback';
-  data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=String(Number(env.PAPERBACK_SHIPPING_CENTS));
+  data['shipping_options[0][shipping_rate_data][display_name]']=sku==='book_bundle'?'Gratis verzending':'Verzendkosten paperback';
+  data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=sku==='book_bundle'?'0':'440';
   data['shipping_options[0][shipping_rate_data][fixed_amount][currency]']='eur';
-  data['shipping_options[0][shipping_rate_data][tax_behavior]']=conf.behavior;
+  data['shipping_options[0][shipping_rate_data][tax_behavior]']='inclusive';
  }
  if(sku==='masterclass_2027_01_25'&&Date.now()>=Date.parse('2027-01-25T20:00:00+01:00'))return json({ok:false,error:'Aanmelden voor deze editie is gesloten'},409);
  try{
