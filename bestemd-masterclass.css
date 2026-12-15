@@ -33,3 +33,15 @@
 .master-next-note{margin-top:20px!important;color:#bad7cb!important;font-size:13px!important}
 @media(max-width:850px){.master-hero-grid{grid-template-columns:1fr .8fr;gap:32px}.master-portrait img{height:360px}.master-columns{gap:38px}}
 @media(max-width:700px){.master-hero{padding:55px 0 60px}.master-hero-grid,.master-columns{grid-template-columns:1fr;gap:30px}.master-portrait{max-width:460px}.master-portrait img{height:310px}.master-about{padding:56px 0}.master-join{padding:59px 0}.master-details{gap:8px}.master-details span{font-size:12px}}
+
+
+/* Homepage and coaching page: quiet masterclass promotion */
+.master-promo{padding:53px 0 64px;background:#f6faf7}
+.master-promo .master-promo-inner{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:31px 38px;border:1px solid #dce8df;border-radius:20px;background:#fff;box-shadow:0 12px 30px rgba(10,66,67,.045)}
+.master-promo .master-promo-copy{max-width:680px}
+.master-promo h2{color:#103e49;font-size:clamp(25px,2.7vw,35px);line-height:1.2;letter-spacing:-.043em;margin:0 0 11px}
+.master-promo p{font-size:14px;line-height:1.65;color:#5a7071;margin:0 0 8px}
+.master-promo .master-promo-date{color:#176965;font-weight:800;font-size:13px;margin:0}
+.master-promo .master-promo-link{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;background:#0c5158;color:#fff!important;padding:12px 19px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:800}
+.master-promo .master-promo-link:hover{background:#0b686a}
+@media(max-width:720px){.master-promo{padding:39px 0 45px}.master-promo .master-promo-inner{padding:26px;flex-direction:column;align-items:flex-start;gap:19px}.master-promo .master-promo-link{width:100%}}
