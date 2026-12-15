@@ -1,13 +1,13 @@
 'use strict';
-// Book variant selection and visible estimate. No payment is collected.
+// Book variant selection and inclusive-VAT estimate. No payment is collected until Stripe checkout goes live.
 // Keep the choice in the existing 'message' field, which the current
 // /api/website/intake book schema already persists and emails.
 (()=>{
 const form=document.querySelector('form[data-type="book"]');
 if(!form)return;
-const variants={paperback:{label:'Paperback',price:23.99,shipping:'Verzendkosten worden apart bevestigd.'},
-ebook:{label:'E-book',price:13.99,shipping:'Digitaal exemplaar; geen verzending.'},
-bundle:{label:'Paperback + e-book',price:37.98,shipping:'Gratis verzending.'}};
+const variants={paperback:{label:'Paperback',price:23.99,shipping:'Verzending € 4,40 per bestelling.',shippingPrice:4.40},
+ebook:{label:'E-book',price:13.99,shipping:'Digitaal exemplaar; geen verzendkosten.',shippingPrice:0},
+bundle:{label:'Paperback + e-book',price:37.98,shipping:'Gratis verzending.',shippingPrice:0}};
 const format=form.querySelectorAll('input[name="book_format"]');
 const amount=form.querySelector('input[name="quantity"]');
 const customerNote=form.querySelector('[name="customer_note"]');
@@ -18,10 +18,11 @@ const euro=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).f
 function update(){
  const variant=form.querySelector('input[name="book_format"]:checked')?.value||'paperback',v=variants[variant];
  const qty=Math.max(1,Math.min(20,Number.parseInt(amount?.value||'1',10)||1));
+ const goods=Math.round(v.price*100)*qty,shippingCents=Math.round(v.shippingPrice*100),total=(goods+shippingCents)/100;
  const note=(customerNote?.value||'').trim();
  // Backend limits message to 2000 characters. Limit note field accordingly.
- payload.value='Uitvoering: '+v.label+' | Aantal: '+qty+' | Prijs per stuk: '+euro(v.price)+' | Totaal excl. eventuele verzendkosten: '+euro(v.price*qty)+(note?'\nOpmerking: '+note:'');
- if(price)price.textContent=euro(v.price*qty);
+ payload.value='Uitvoering: '+v.label+' | Aantal: '+qty+' | Prijs per stuk incl. btw: '+euro(v.price)+' | Verzendkosten incl. btw: '+euro(v.shippingPrice)+' | Totaal incl. btw en verzending: '+euro(total)+(note?'\nOpmerking: '+note:'');
+ if(price)price.textContent=euro(total);
  if(shipping)shipping.textContent=v.shipping;
 }
 format.forEach(x=>x.addEventListener('change',update));
