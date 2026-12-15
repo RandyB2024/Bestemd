@@ -50,3 +50,15 @@
 @media(max-width:900px){.coach-page .coach-hero-grid,.coach-page .coach-invest{gap:34px}.coach-page .coach-roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.coach-page .coach-hero{padding:49px 0 57px}.coach-page .coach-hero-grid,.coach-page .coach-focus,.coach-page .coach-invest{grid-template-columns:1fr;gap:28px}.coach-page .coach-photo{height:320px}.coach-page .coach-section{padding:57px 0}.coach-page .coach-scenarios,.coach-page .coach-roadmap{grid-template-columns:1fr;gap:12px}.coach-page .coach-scenario,.coach-page .coach-month{padding:23px}.coach-page .coach-highlight,.coach-page .coach-price{padding:26px}.coach-page .coach-profile img{width:95px;height:95px}.coach-page .coach-actions .coach-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.coach-page *{scroll-behavior:auto!important}}
+
+
+/* Homepage: één coachingstraject, zonder drie losse trajectkaarten */
+#trajecten.coach-home-section .coach-home-feature{display:grid;grid-template-columns:42% 1fr;gap:0;align-items:stretch;overflow:hidden;border:1px solid #dfece4;border-radius:22px;background:#f5f9f5;box-shadow:0 12px 35px rgba(8,70,69,.055);max-width:1120px;margin:0 auto}
+#trajecten.coach-home-section .coach-home-photo{min-width:0;min-height:320px}
+#trajecten.coach-home-section .coach-home-photo img{width:100%;height:100%;min-height:320px;object-fit:cover;object-position:center 25%;display:block}
+#trajecten.coach-home-section .coach-home-copy{padding:clamp(28px,5vw,63px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#trajecten.coach-home-section .coach-home-copy h3{margin:0 0 17px;color:#0f424c;font-size:clamp(26px,3vw,37px);letter-spacing:-.05em;line-height:1.16;max-width:630px}
+#trajecten.coach-home-section .coach-home-copy p{margin:0 0 16px;max-width:540px;color:#506970;line-height:1.7;font-size:15px}
+#trajecten.coach-home-section .coach-home-copy .coach-home-meta{color:#1b6a62;font-weight:800;font-size:14px;margin:0 0 24px}
+#trajecten.coach-home-section .coach-home-copy .pill{display:inline-flex;align-items:center;text-align:center;text-decoration:none}
+@media(max-width:720px){#trajecten.coach-home-section .coach-home-feature{grid-template-columns:1fr;border-radius:18px}#trajecten.coach-home-section .coach-home-photo{min-height:0}#trajecten.coach-home-section .coach-home-photo img{height:250px;min-height:0}#trajecten.coach-home-section .coach-home-copy{padding:28px 25px 32px}}
