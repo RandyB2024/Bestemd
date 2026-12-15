@@ -61,7 +61,7 @@ async function checkout(request,env){
  const existing=await env.DB.prepare('SELECT * FROM website_payment_orders WHERE request_key=?').bind(key).first();
  if(existing){
   if(existing.sku!==sku||existing.customer_email!==email||existing.quantity!==qty)return json({ok:false,error:'Dit verzoek is al gebruikt'},409);
-  if(existing.stripe_session_url)return json({ok:true,url:existing.stripe_session_url,orderId:existing.id});
+  // Embedded form secrets must not be replayed to a different browser. Start a fresh request instead.
   return json({ok:false,error:'Een eerdere aanvraag wordt nog verwerkt. Probeer opnieuw met een nieuwe aanvraag.'},409);
  }
  const oid=crypto.randomUUID();
@@ -69,13 +69,15 @@ async function checkout(request,env){
   .bind(oid,key,sku,qty,name,email,conf.p.cents).run();
  const data={
   mode:'payment',
-  'integration_identifier':'bestemd_web_'+randomTag(),
+  'integration_identifier':'custom_embedded_web_0001',
   'client_reference_id':oid,
   'customer_email':email,
-  'success_url':'https://www.mijnbestemd.nl/betaling-status.html?session_id={CHECKOUT_SESSION_ID}',
-  'cancel_url':sku.startsWith('book_')?'https://www.mijnbestemd.nl/boek.html#bestellen':'https://www.mijnbestemd.nl/masterclass-geld.html#aanmelden',
-  'automatic_tax[enabled]':'true',
-  'billing_address_collection':'required',
+  'ui_mode':'form',
+  'return_url':'https://www.mijnbestemd.nl/betaling-status.html?session_id={CHECKOUT_SESSION_ID}',
+  'automatic_tax[enabled]':'false',
+  'billing_address_collection':'auto',
+  'phone_number_collection[enabled]':'false',
+  'submit_type':'auto',
   'line_items[0][quantity]':String(qty),
   'line_items[0][price_data][currency]':'eur',
   'line_items[0][price_data][unit_amount]':String(sku==='book_bundle'?2399:conf.p.cents),
@@ -96,7 +98,6 @@ async function checkout(request,env){
   data['line_items[1][price_data][product_data][tax_code]']=conf.digitalTax;
  }
  if(conf.p.shipping){
-  data['shipping_address_collection[allowed_countries][0]']='NL';
   data['shipping_options[0][shipping_rate_data][type]']='fixed_amount';
   data['shipping_options[0][shipping_rate_data][display_name]']=sku==='book_bundle'?'Gratis verzending':'Verzendkosten paperback';
   data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=sku==='book_bundle'?'0':'440';
@@ -106,10 +107,10 @@ async function checkout(request,env){
  if(sku==='masterclass_2027_01_25'&&Date.now()>=Date.parse('2027-01-25T20:00:00+01:00'))return json({ok:false,error:'Aanmelden voor deze editie is gesloten'},409);
  try{
   const session=await stripePost(env,'checkout/sessions',data,'bestemd-order-'+oid);
-  if(!session.id||!session.url||!session.livemode)throw Error('Stripe gaf geen geldige live-betaalsessie terug');
-  await env.DB.prepare("UPDATE website_payment_orders SET stripe_session_id=?,stripe_session_url=?,payment_status='checkout_open',updated_at=datetime('now') WHERE id=?")
-   .bind(session.id,session.url,oid).run();
-  return json({ok:true,url:session.url,orderId:oid});
+  if(!session.id||!session.client_secret||!session.livemode)throw Error('Stripe gaf geen geldige live-betaalsessie terug');
+  await env.DB.prepare("UPDATE website_payment_orders SET stripe_session_id=?,stripe_session_url=NULL,payment_status='checkout_open',updated_at=datetime('now') WHERE id=?")
+   .bind(session.id,oid).run();
+  return json({ok:true,client_secret:session.client_secret,orderId:oid});
  }catch{return json({ok:false,error:'Betaalpagina kon niet worden geopend. Er is niets afgeschreven.'},502)}
 }
 async function verifiedStripeEvent(request,secret){
