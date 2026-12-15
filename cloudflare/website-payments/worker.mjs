@@ -69,13 +69,15 @@ async function checkout(request,env){
   .bind(oid,key,sku,qty,name,email,conf.p.cents).run();
  const data={
   mode:'payment',
-  'integration_identifier':'bestemd_web_'+randomTag(),
+  'integration_identifier':'custom_embedded_web_0001',
   'client_reference_id':oid,
   'customer_email':email,
-  'success_url':'https://www.mijnbestemd.nl/betaling-status.html?session_id={CHECKOUT_SESSION_ID}',
-  'cancel_url':sku.startsWith('book_')?'https://www.mijnbestemd.nl/boek.html#bestellen':'https://www.mijnbestemd.nl/masterclass-geld.html#aanmelden',
-  'automatic_tax[enabled]':'true',
-  'billing_address_collection':'required',
+  'ui_mode':'form',
+  'return_url':'https://www.mijnbestemd.nl/betaling-status.html?session_id={CHECKOUT_SESSION_ID}',
+  'automatic_tax[enabled]':'false',
+  'billing_address_collection':'auto',
+  'phone_number_collection[enabled]':'false',
+  'submit_type':'auto',
   'line_items[0][quantity]':String(qty),
   'line_items[0][price_data][currency]':'eur',
   'line_items[0][price_data][unit_amount]':String(sku==='book_bundle'?2399:conf.p.cents),
@@ -96,7 +98,6 @@ async function checkout(request,env){
   data['line_items[1][price_data][product_data][tax_code]']=conf.digitalTax;
  }
  if(conf.p.shipping){
-  data['shipping_address_collection[allowed_countries][0]']='NL';
   data['shipping_options[0][shipping_rate_data][type]']='fixed_amount';
   data['shipping_options[0][shipping_rate_data][display_name]']=sku==='book_bundle'?'Gratis verzending':'Verzendkosten paperback';
   data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=sku==='book_bundle'?'0':'440';
