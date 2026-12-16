@@ -34,11 +34,12 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
  if(isSale){
   form.after(paymentBlock);
   paymentConfig.then(c=>{
-   if(!c?.enabled||!/^pk_live_[A-Za-z0-9]+$/.test(c.publishableKey||''))return;
+   if(!c?.enabled||(c.provider!=='mollie'&&!/^pk_live_[A-Za-z0-9]+$/.test(c.publishableKey||'')))return;
    payment=c;
-   if(salesPage==='masterclass'){document.querySelectorAll('[data-payment-intro]').forEach(el=>{el.textContent='Meld je aan en betaal veilig via Stripe. Je ontvangt de praktische informatie vóór de masterclass.';});}
+   if(salesPage==='book'&&c.provider==='mollie'){for(const input of form.querySelectorAll('[name="book_format"]'))input.disabled=false;form.dataset.mollie='true';form.dispatchEvent(new Event('change',{bubbles:true}));}
+   if(salesPage==='masterclass'){document.querySelectorAll('[data-payment-intro]').forEach(el=>{el.textContent='Meld je aan en betaal veilig online. Je ontvangt de praktische informatie vóór de masterclass.';});}
    submit.textContent='Verder naar betalen';
-   const intro=form.querySelector('h3 + p');if(intro)intro.textContent='Vul je gegevens in en betaal veilig via Stripe.';
+   const intro=form.querySelector('h3 + p');if(intro)intro.textContent='Vul je gegevens in en betaal veilig online.';
    const small=form.querySelector('.b-small,.mc-smallprint');if(small)small.textContent='Je ontvangt een betalingsbevestiging na ontvangst van je betaling.';
   });
  }
@@ -66,6 +67,12 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
     const sku=salesPage==='masterclass'?'masterclass_2027_01_25':formats[data.book_format];
     if(!sku)throw Error('Kies een geldige uitvoering.');
     if(status)status.textContent='Beveiligd betaalformulier openen…';
+    if(payment.provider==='mollie'){
+     const response=await fetch('/api/payments/mollie-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),country:salesPage==='masterclass'?'NL':data.shipping_country,name:data.name,email:data.email,consent:data.consent,website:data.website,requestKey,turnstileToken:token,address:{line1:data.shipping_line1,postal_code:data.shipping_postal_code,city:data.shipping_city},note:data.customer_note}),signal:controller.signal});
+     const result=await response.json();if(!response.ok||!result.ok||!result.checkout)throw Error(result.error||'Betalen niet beschikbaar.');
+     const u=new URL(result.checkout);if(u.protocol!=='https:'||!(u.hostname==='mollie.com'||u.hostname.endsWith('.mollie.com')))throw Error('Ongeldige betaalpagina');
+     mounted=true;location.assign(u.href);return;
+    }
     await loadStripe();
     const response=await fetch('/api/payments/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),name:data.name,email:data.email,consent:data.consent,website:data.website,requestKey,turnstileToken:token}),signal:controller.signal});
     const result=await response.json();
