@@ -1,0 +1,25 @@
+{
+  "name": "bestemd-website-payments-test",
+  "main": "worker-test.mjs",
+  "account_id": "17761af8577d206f2aae1d780c7d7b1c",
+  "compatibility_date": "2026-11-09",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bestemd-website-payments-test",
+      "database_id": "783791f5-f7e7-4d59-bf0a-b76d0d40aea2",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "PAYMENTS_ENABLED": "true",
+    "TAX_REVIEW_CONFIRMED": "true",
+    "FULFILLMENT_READY": "true",
+    "STRIPE_TAX_BEHAVIOR": "inclusive",
+    "STRIPE_TAX_CODE_BOOK": "txcd_35010000",
+    "STRIPE_TAX_CODE_EBOOK": "txcd_10302000",
+    "STRIPE_TAX_CODE_MASTERCLASS": "txcd_20060045"
+  }
+}
