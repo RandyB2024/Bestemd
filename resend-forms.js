@@ -24,6 +24,7 @@ function loadStripe(){
 }
 document.querySelectorAll('form[data-type]').forEach(form=>{
  const isSale=(salesPage==='book'&&form.dataset.type==='book')||(salesPage==='masterclass'&&form.dataset.type==='contact'&&form.elements.namedItem('message')?.value?.startsWith('AANMELDING MASTERCLASS:'));
+ if(isSale&&document.querySelector('[data-payment-outage]')){const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent='Betalen tijdelijk niet beschikbaar';}form.addEventListener('submit',e=>e.preventDefault());return;}
  let payment=null,mounted=false;
  if(isSale&&salesPage==='book'){for(const input of form.querySelectorAll('[name="book_format"]')){if(input.value!=='paperback'){input.disabled=true;input.checked=false;}else input.checked=true;}}
  const paymentBlock=document.createElement('section');
