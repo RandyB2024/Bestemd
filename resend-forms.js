@@ -67,7 +67,7 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
     if(!sku)throw Error('Kies een geldige uitvoering.');
     if(status)status.textContent='Beveiligd betaalformulier openen…';
     await loadStripe();
-    const response=await fetch('/api/payments/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),name:data.name,email:data.email,consent:data.consent,website:data.website,requestKey,turnstileToken:token}),signal:controller.signal});
+    const response=await fetch('/api/payments/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),name:data.name,email:data.email,shippingCountry:data.shipping_country,consent:data.consent,website:data.website,requestKey,turnstileToken:token}),signal:controller.signal});
     const result=await response.json();
     if(!response.ok||!result.ok||!result.client_secret)throw Error(result.error||'Betalen is niet beschikbaar.');
     const stripe=window.Stripe(payment.publishableKey);
