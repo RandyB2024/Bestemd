@@ -174,7 +174,7 @@ async function mollieApi(env,path,body,key){
  const headers={Authorization:'Bearer '+env.MOLLIE_API_KEY,Accept:'application/json'};
  if(body){headers['Content-Type']='application/json';headers['Idempotency-Key']=key;}
  const r=await fetch('https://api.mollie.com/v2/payments'+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
- if(!r.ok)throw Error('Mollie API error');return r.json();
+ if(!r.ok){const e=await r.json().catch(()=>({}));const field=typeof e.field==='string'&&/^[a-zA-Z0-9_.\[\]-]{1,80}$/.test(e.field)?e.field:'unknown';console.error('MOLLIE_API_FAILURE',r.status,field);throw Error('Mollie API error '+r.status+' field '+field);}return r.json();
 }
 async function mollieCheckout(request,env){
  if(!mollieReady(env))return json({ok:false,error:'Betalen tijdelijk niet beschikbaar'},503);
@@ -193,11 +193,11 @@ async function mollieCheckout(request,env){
  }catch{return json({ok:false,error:'Aanvraag niet opgeslagen of eerder gebruikt. Controleer je bestelling.'},409);}
  try{
  const p=await mollieApi(env,'',{amount:{currency:'EUR',value:mollieMoney(q.gross)},description:q.p.label.slice(0,100),redirectUrl:origin+'/betaling-status.html?order='+token,webhookUrl:'https://mijnbestemd.nl/api/payments/mollie-webhook',metadata:{orderId:oid}},'bestemd-'+oid);
- if(p.mode!=='live'||!mollieId(p.id)||p.amount?.currency!=='EUR'||p.amount?.value!==mollieMoney(q.gross))throw Error();
+ if(p.mode!=='live'||!mollieId(p.id)||p.amount?.currency!=='EUR'||p.amount?.value!==mollieMoney(q.gross))throw Error('Mollie response validation');
  const u=new URL(p._links.checkout.href);if(u.protocol!=='https:'||!(u.hostname==='mollie.com'||u.hostname.endsWith('.mollie.com')))throw Error();
  await env.DB.prepare("UPDATE website_payment_orders SET mollie_payment_id=?,payment_status=CASE WHEN payment_status='created' THEN 'checkout_open' ELSE payment_status END,updated_at=datetime('now') WHERE id=? AND (mollie_payment_id IS NULL OR mollie_payment_id=?)").bind(p.id,oid,p.id).run();
  return json({ok:true,checkout:u.href});
- }catch{return json({ok:false,error:'Betaalpagina niet bevestigd. Controleer je bestelling voordat je opnieuw probeert.'},502);}
+ }catch(e){console.error('MOLLIE_CHECKOUT_FAILURE',oid,e.message);return json({ok:false,error:'Betaalpagina niet bevestigd. Controleer je bestelling voordat je opnieuw probeert.'},502);}
 }
 async function mollieSync(env,pid,webhook=false){
  if(!mollieId(pid)||!/^live_/.test(env.MOLLIE_API_KEY||''))throw Error();
