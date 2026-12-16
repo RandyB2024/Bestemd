@@ -19,7 +19,7 @@ let stripeLoader;
 function loadStripe(){
  if(typeof window.Stripe==='function')return Promise.resolve();
  return stripeLoader||=new Promise((resolve,reject)=>{
-  const s=document.createElement('script');s.src='https://js.stripe.com/clover/stripe.js';s.async=true;s.onload=resolve;s.onerror=()=>reject(Error('Stripe kan niet worden geladen.'));document.head.append(s);
+  const s=document.createElement('script');s.src='https://js.stripe.com/dahlia/stripe.js';s.async=true;s.onload=resolve;s.onerror=()=>reject(Error('Stripe kan niet worden geladen.'));document.head.append(s);
  });
 }
 document.querySelectorAll('form[data-type]').forEach(form=>{
