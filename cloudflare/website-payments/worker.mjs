@@ -22,6 +22,7 @@ function readiness(env,sku){
  if(env.FULFILLMENT_READY!=='true')throw Error('Bestelverwerking nog niet vrijgegeven');
  if(!env.STRIPE_API_KEY||!/^(rk|sk)_live_/.test(env.STRIPE_API_KEY))throw Error('Stripe live sleutel is niet ingesteld');
  if(!env.STRIPE_WEBHOOK_SECRET?.startsWith('whsec_'))throw Error('Stripe webhook is niet ingesteld');
+ if(['book_ebook','book_bundle'].includes(sku))throw Error('Deze uitvoering is tijdelijk niet te bestellen');
  const p=Object.hasOwn(PRODUCT,sku)?PRODUCT[sku]:null;if(!p)throw Error('Ongeldig product');
  const tax=env[p.tax];if(!/^txcd_\d+$/.test(tax||''))throw Error('Product-btw is nog niet ingesteld');
  const digitalTax=sku==='book_bundle'?env.STRIPE_TAX_CODE_EBOOK:null;
