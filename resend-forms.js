@@ -25,6 +25,7 @@ function loadStripe(){
 document.querySelectorAll('form[data-type]').forEach(form=>{
  const isSale=(salesPage==='book'&&form.dataset.type==='book')||(salesPage==='masterclass'&&form.dataset.type==='contact'&&form.elements.namedItem('message')?.value?.startsWith('AANMELDING MASTERCLASS:'));
  let payment=null,mounted=false;
+ if(isSale&&salesPage==='book'){for(const input of form.querySelectorAll('[name="book_format"]')){if(input.value!=='paperback'){input.disabled=true;input.checked=false;}else input.checked=true;}}
  const paymentBlock=document.createElement('section');
  paymentBlock.hidden=true;
  const paymentStatus=document.createElement('p');paymentStatus.setAttribute('role','status');paymentStatus.setAttribute('aria-live','polite');
@@ -35,6 +36,7 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
   paymentConfig.then(c=>{
    if(!c?.enabled||!/^pk_live_[A-Za-z0-9]+$/.test(c.publishableKey||''))return;
    payment=c;
+   if(salesPage==='masterclass'){document.querySelectorAll('[data-payment-intro]').forEach(el=>{el.textContent='Meld je aan en betaal veilig via Stripe. Je ontvangt de praktische informatie vóór de masterclass.';});}
    submit.textContent='Verder naar betalen';
    const intro=form.querySelector('h3 + p');if(intro)intro.textContent='Vul je gegevens in en betaal veilig via Stripe.';
    const small=form.querySelector('.b-small,.mc-smallprint');if(small)small.textContent='Je ontvangt een betalingsbevestiging na ontvangst van je betaling.';
@@ -58,6 +60,7 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
   sending=true;submit.disabled=true;if(status)status.textContent='Veilig opslaan…';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
+   if(isSale&&!payment)throw Error('Online betalen is tijdelijk niet beschikbaar. Probeer later opnieuw.');
    if(isSale&&payment){
     const formats={paperback:'book_paperback',ebook:'book_ebook',bundle:'book_bundle'};
     const sku=salesPage==='masterclass'?'masterclass_2027_01_25':formats[data.book_format];
