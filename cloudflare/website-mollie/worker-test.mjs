@@ -4,9 +4,11 @@ const idOk=s=>typeof s==='string'&&/^tr_[a-zA-Z0-9]+$/.test(s);
 const money=n=>(n/100).toFixed(2);
 function quote(sku,country,qty){
  if(!['NL','BE'].includes(country)||!Number.isInteger(qty)||qty<1||qty>20)throw Error('Ongeldige bestelling');
- if(sku!=='book_paperback'&&sku!=='masterclass_2027_01_25')throw Error('Ongeldig product');
- if(sku!=='book_paperback'&&(qty!==1||country!=='NL'))throw Error('Masterclass test: uitsluitend Nederlandse afnemer');
- const book=sku==='book_paperback',shipping=book?(country==='BE'?695:495):0,gross=(book?2399:2950)*qty+shipping,rate=book?9:21;
+ const prices={book_paperback:2399,book_ebook:1399,book_bundle:3798,masterclass_2027_01_25:2950};
+ if(!Object.hasOwn(prices,sku))throw Error('Ongeldig product');
+ const master=sku==='masterclass_2027_01_25';
+ if(master&&(qty!==1||country!=='NL'))throw Error('Masterclass test: uitsluitend Nederlandse afnemer');
+ const shipping=sku==='book_paperback'?(country==='BE'?695:495):0,gross=prices[sku]*qty+shipping,rate=master?21:9;
  return {sku,country,qty,shipping,gross,rate,vat:Math.round(gross*rate/(100+rate))};
 }
 async function api(env,path,body,key){
@@ -24,7 +26,7 @@ async function sync(env,pid){
  if(!o||(o.mollie_id&&o.mollie_id!==pid)||p.amount?.currency!=='EUR'||p.amount?.value!==money(o.gross_cents))throw Error('Betaling komt niet overeen');
  if(!['open','pending','authorized','paid','failed','canceled','expired'].includes(p.status))throw Error('Onbekende betaalstatus');
  await env.DB.prepare("UPDATE mollie_test_orders SET mollie_id=?,status=CASE WHEN status='paid' THEN 'paid' ELSE ? END,paid_at=CASE WHEN ?='paid' THEN COALESCE(paid_at,datetime('now')) ELSE paid_at END WHERE id=? AND (mollie_id IS NULL OR mollie_id=?)").bind(pid,p.status,p.status,o.id,pid).run();
- return env.DB.prepare('SELECT status, gross_cents, vat_cents, shipping_cents FROM mollie_test_orders WHERE id=?').bind(o.id).first();
+ return env.DB.prepare('SELECT sku,country,status,gross_cents,vat_cents,shipping_cents FROM mollie_test_orders WHERE id=?').bind(o.id).first();
 }
 export {quote};
 export default {async fetch(req,env){
@@ -60,8 +62,8 @@ export default {async fetch(req,env){
  return json({error:'Niet gevonden'},404);
  }catch(e){return json({error:'Testverzoek mislukt: '+e.message},502);}
 }};
-const HTML=`<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BESTEMD Mollie test</title><style>body{font:16px system-ui;max-width:640px;margin:50px auto;padding:20px}select,button{padding:10px;margin:5px}pre{white-space:pre-wrap}</style><h1>BESTEMD — Mollie test</h1><p>Uitsluitend fictieve betalingen, geen e-mails of echte bestellingen.</p><select id="sku"><option value="book_paperback">Paperback</option><option value="masterclass_2027_01_25">Masterclass</option></select><select id="country"><option value="NL">Nederland</option><option value="BE">België</option></select><p id="total"></p><button id="start">Testbetaling starten</button><pre id="result"></pre><script>
-const sku=document.getElementById('sku'),country=document.getElementById('country'),start=document.getElementById('start'),result=document.getElementById('result'),total=document.getElementById('total');function update(){country.disabled=sku.value!=='book_paperback';if(country.disabled)country.value='NL';total.textContent=country.disabled?'Totaal €29,50':country.value==='BE'?'Totaal €30,94':'Totaal €28,94'}sku.onchange=country.onchange=update;update();
+const HTML=`<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BESTEMD Mollie test</title><style>body{font:16px system-ui;max-width:640px;margin:50px auto;padding:20px}select,button{padding:10px;margin:5px}pre{white-space:pre-wrap}</style><h1>BESTEMD — Mollie test</h1><p>Uitsluitend fictieve betalingen, geen e-mails of echte bestellingen.</p><select id="sku"><option value="book_paperback">Paperback</option><option value="book_ebook">E-book</option><option value="book_bundle">Paperback + e-book</option><option value="masterclass_2027_01_25">Masterclass</option></select><select id="country"><option value="NL">Nederland</option><option value="BE">België</option></select><p id="total"></p><button id="start">Testbetaling starten</button><pre id="result"></pre><script>
+const sku=document.getElementById('sku'),country=document.getElementById('country'),start=document.getElementById('start'),result=document.getElementById('result'),total=document.getElementById('total');function update(){country.disabled=sku.value==='masterclass_2027_01_25';if(country.disabled)country.value='NL';total.textContent='Totaal '+(sku.value==='book_ebook'?'€13,99':sku.value==='book_bundle'?'€37,98':country.disabled?'€29,50':country.value==='BE'?'€30,94':'€28,94')}sku.onchange=country.onchange=update;update();
 start.onclick=async()=>{start.disabled=true;try{const r=await fetch('/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku:sku.value,country:country.value,quantity:1})});const j=await r.json();if(!r.ok)throw Error(j.error);location.href=j.checkout}catch(e){result.textContent=e.message;start.disabled=false}};
-const order=new URLSearchParams(location.search).get('order');if(order){start.disabled=true;fetch('/status?order='+encodeURIComponent(order)).then(r=>r.json()).then(j=>{result.textContent=JSON.stringify(j,null,2)}).catch(e=>{result.textContent=e.message})}
+const order=new URLSearchParams(location.search).get('order');if(order){start.disabled=true;fetch('/status?order='+encodeURIComponent(order)).then(r=>r.json()).then(j=>{if(j.sku){sku.value=j.sku;country.value=j.country;update();sku.disabled=country.disabled=true;}result.textContent=JSON.stringify(j,null,2)}).catch(e=>{result.textContent=e.message})}
 </script></html>`;
