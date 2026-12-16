@@ -70,9 +70,12 @@ async function checkout(request,env){
   // Embedded form secrets must not be replayed to a different browser. Start a fresh request instead.
   return json({ok:false,error:'Een eerdere aanvraag wordt nog verwerkt. Probeer opnieuw met een nieuwe aanvraag.'},409);
  }
+ const country=conf.p.shipping?(input.shippingCountry||'NL'):null;
+ if(conf.p.shipping&&!['NL','BE'].includes(country))return json({ok:false,error:'Kies Nederland of België'},400);
+ const shippingCents=sku==='book_paperback'?(country==='BE'?695:495):0;
  const oid=crypto.randomUUID();
- await env.DB.prepare('INSERT INTO website_payment_orders (id,request_key,sku,quantity,customer_name,customer_email,unit_amount_cents) VALUES (?,?,?,?,?,?,?)')
-  .bind(oid,key,sku,qty,name,email,conf.p.cents).run();
+ await env.DB.prepare('INSERT INTO website_payment_orders (id,request_key,sku,quantity,customer_name,customer_email,unit_amount_cents,shipping_amount_cents,shipping_country) VALUES (?,?,?,?,?,?,?,?,?)')
+  .bind(oid,key,sku,qty,name,email,conf.p.cents,shippingCents,country).run();
  const data={
   mode:'payment',
   'integration_identifier':'custom_embedded_web_0001',
@@ -105,10 +108,10 @@ async function checkout(request,env){
   data['line_items[1][price_data][product_data][tax_code]']=conf.digitalTax;
  }
  if(conf.p.shipping){
-  data['shipping_address_collection[allowed_countries][0]']='NL';
+  data['shipping_address_collection[allowed_countries][0]']=country;
   data['shipping_options[0][shipping_rate_data][type]']='fixed_amount';
   data['shipping_options[0][shipping_rate_data][display_name]']=sku==='book_bundle'?'Gratis verzending':'Verzendkosten paperback';
-  data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=sku==='book_bundle'?'0':'440';
+  data['shipping_options[0][shipping_rate_data][fixed_amount][amount]']=String(shippingCents);
   data['shipping_options[0][shipping_rate_data][fixed_amount][currency]']='eur';
   data['shipping_options[0][shipping_rate_data][tax_behavior]']='inclusive';
  }
@@ -144,13 +147,14 @@ async function webhook(request,env){
  if(!accepted.has(event.type))return json({ok:true});
  const sess=event.data?.object;
  if(!sess?.id||sess.mode!=='payment'||!sess.client_reference_id)return new Response('Invalid session',{status:400});
- const order=await env.DB.prepare('SELECT id,sku,quantity,unit_amount_cents,payment_status,stripe_session_id FROM website_payment_orders WHERE id=?')
+ const order=await env.DB.prepare('SELECT id,sku,quantity,unit_amount_cents,payment_status,stripe_session_id,shipping_amount_cents,shipping_country FROM website_payment_orders WHERE id=?')
   .bind(sess.client_reference_id).first();
  if(!order||order.stripe_session_id!==sess.id||sess.currency!=='eur')return new Response('Unknown order',{status:400});
- const expected=order.quantity*order.unit_amount_cents+(order.sku==='book_paperback'?440:0);
+ const expected=order.quantity*order.unit_amount_cents+(order.shipping_amount_cents??(order.sku==='book_paperback'?440:0));
  if(!Number.isSafeInteger(sess.amount_total)||sess.amount_total!==expected||sess.metadata?.order_id!==order.id||sess.metadata?.sku!==order.sku)return new Response('Order mismatch',{status:400});
  const shipping=sess.collected_information?.shipping_details||sess.shipping_details||null;
  const isPaid=(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded')&&sess.payment_status==='paid';
+ if(isPaid&&order.shipping_country&&shipping?.address?.country!==order.shipping_country)return new Response('Shipping country mismatch',{status:400});
  const status=isPaid?'paid':event.type==='checkout.session.async_payment_failed'?'failed':event.type==='checkout.session.expired'?'expired':'pending';
  await env.DB.batch([
   env.DB.prepare('INSERT OR IGNORE INTO website_payment_webhook_events(event_id,event_type,stripe_session_id) VALUES (?,?,?)')
@@ -170,10 +174,10 @@ async function sessionStatus(request,env){
 }
 async function flushPaymentMail(env){
  if(!env.DB||!env.RESEND_API_KEY)return;
- const rows=await env.DB.prepare("SELECT o.id,o.sku,o.quantity,o.customer_name,o.customer_email,o.unit_amount_cents,m.created_at FROM website_payment_mail_outbox m JOIN website_payment_orders o ON o.id=m.order_id WHERE m.sent_at IS NULL AND o.payment_status='paid' AND m.created_at>datetime('now','-23 hours') ORDER BY m.created_at LIMIT 20").all();
+ const rows=await env.DB.prepare("SELECT o.id,o.sku,o.quantity,o.customer_name,o.customer_email,o.unit_amount_cents,o.shipping_amount_cents,m.created_at FROM website_payment_mail_outbox m JOIN website_payment_orders o ON o.id=m.order_id WHERE m.sent_at IS NULL AND o.payment_status='paid' AND m.created_at>datetime('now','-23 hours') ORDER BY m.created_at LIMIT 20").all();
  for(const o of rows.results||[]){
   const p=PRODUCT[o.sku];if(!p)continue;
-  const total=(o.quantity*o.unit_amount_cents+(o.sku==='book_paperback'?440:0))/100;
+  const total=(o.quantity*o.unit_amount_cents+(o.shipping_amount_cents??(o.sku==='book_paperback'?440:0)))/100;
   const master=o.sku==='masterclass_2027_01_25';
   const lines=['Beste '+o.customer_name+',','','We hebben je betaling ontvangen.','',p.label,'Aantal: '+o.quantity,'Betaald: '+new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(total),'Referentie: '+o.id,'',master?'Masterclass: maandag 25 januari 2027 om 20.00 uur (Nederlandse tijd). De praktische informatie volgt afzonderlijk.':'We nemen je bestelling in behandeling. Je ontvangt afzonderlijk informatie over levering.','','Met vriendelijke groet,','Team BESTEMD'];
   try{
