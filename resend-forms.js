@@ -68,7 +68,7 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
     if(!sku)throw Error('Kies een geldige uitvoering.');
     if(status)status.textContent='Beveiligd betaalformulier openen…';
     if(payment.provider==='mollie'){
-     const response=await fetch('/api/payments/mollie-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),country:salesPage==='masterclass'?'NL':data.shipping_country,name:data.name,email:data.email,consent:data.consent,website:data.website,requestKey,turnstileToken:token,address:{line1:data.shipping_line1,postal_code:data.shipping_postal_code,city:data.shipping_city},note:data.customer_note}),signal:controller.signal});
+     const response=await fetch('/api/payments/mollie-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sku,quantity:salesPage==='masterclass'?1:Number(data.quantity),country:salesPage==='masterclass'?'NL':data.shipping_country,name:data.name,email:data.email,consent:data.consent,website:data.website,requestKey,turnstileToken:token,address:{line1:data.address,postal_code:data.postcode,city:data.city},note:data.customer_note}),signal:controller.signal});
      const result=await response.json();if(!response.ok||!result.ok||!result.checkout)throw Error(result.error||'Betalen niet beschikbaar.');
      const u=new URL(result.checkout);if(u.protocol!=='https:'||!(u.hostname==='mollie.com'||u.hostname.endsWith('.mollie.com')))throw Error('Ongeldige betaalpagina');
      mounted=true;location.assign(u.href);return;
