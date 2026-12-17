@@ -13,8 +13,9 @@ function loadWidget(){
  return scriptPromise;
 }
 // Only the two designated sales pages can switch to payment mode.
-const salesPage=location.pathname==='/boek.html'?'book':location.pathname==='/masterclass-geld.html'?'masterclass':null;
-const paymentConfig=salesPage?fetch('/api/payments/config',{cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+const pagePath=location.pathname.replace(/\/$/,'').replace(/\.html$/i,'');
+const salesPage=pagePath==='/boek'?'book':pagePath==='/masterclass-geld'?'masterclass':null;
+const paymentConfig=salesPage?fetch('/api/payments/config?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
 let stripeLoader;
 function loadStripe(){
  if(typeof window.Stripe==='function')return Promise.resolve();
@@ -104,6 +105,6 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
    if(status)status.textContent=result.notice||'Je aanvraag is opgeslagen.';
    requestKey=crypto.randomUUID();form.reset();
   }catch(error){if(status)status.textContent=error.message||'Opslaan niet bevestigd. Probeer opnieuw.';}
-  finally{clearTimeout(timer);sending=false;submit.disabled=mounted;token='';if(isSale&&payment&&!mounted)requestKey=crypto.randomUUID();if(!mounted&&widgetId!==null&&window.turnstile)window.turnstile.reset(widgetId)}
+  finally{clearTimeout(timer);sending=false;submit.disabled=mounted||(isSale&&!payment);token='';if(isSale&&payment&&!mounted)requestKey=crypto.randomUUID();if(!mounted&&widgetId!==null&&window.turnstile)window.turnstile.reset(widgetId)}
  });
 });
