@@ -24,7 +24,6 @@ function loadStripe(){
 }
 document.querySelectorAll('form[data-type]').forEach(form=>{
  const isSale=(salesPage==='book'&&form.dataset.type==='book')||(salesPage==='masterclass'&&form.dataset.type==='contact'&&form.elements.namedItem('message')?.value?.startsWith('AANMELDING MASTERCLASS:'));
- if(isSale&&document.querySelector('[data-payment-outage]')){const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent='Betalen tijdelijk niet beschikbaar';}form.addEventListener('submit',e=>e.preventDefault());return;}
  let payment=null,mounted=false;
  if(isSale&&salesPage==='book'){for(const input of form.querySelectorAll('[name="book_format"]')){if(input.value!=='paperback'){input.disabled=true;input.checked=false;}else input.checked=true;}}
  const paymentBlock=document.createElement('section');
@@ -35,17 +34,19 @@ document.querySelectorAll('form[data-type]').forEach(form=>{
  if(isSale){
   form.after(paymentBlock);
   paymentConfig.then(c=>{
-   if(!c?.enabled||(c.provider!=='mollie'&&!/^pk_live_[A-Za-z0-9]+$/.test(c.publishableKey||'')))return;
+   if(!c?.enabled||c.provider!=='mollie')return;
    payment=c;
    if(salesPage==='book'&&c.provider==='mollie'){for(const input of form.querySelectorAll('[name="book_format"]'))input.disabled=false;form.dataset.mollie='true';form.dispatchEvent(new Event('change',{bubbles:true}));}
    if(salesPage==='masterclass'){document.querySelectorAll('[data-payment-intro]').forEach(el=>{el.textContent='Meld je aan en betaal veilig online. Je ontvangt de praktische informatie vóór de masterclass.';});}
    submit.textContent='Verder naar betalen';
+   submit.disabled=false;submit.removeAttribute('aria-disabled');
    const intro=form.querySelector('h3 + p');if(intro)intro.textContent='Vul je gegevens in en betaal veilig online.';
    const small=form.querySelector('.b-small,.mc-smallprint');if(small)small.textContent='Je ontvangt een betalingsbevestiging na ontvangst van je betaling.';
   });
  }
  let sending=false,widgetId=null,token='',requestKey=crypto.randomUUID();
  const status=form.querySelector('[role="status"]'),submit=form.querySelector('button[type="submit"]');
+ if(isSale&&submit){submit.disabled=true;submit.setAttribute('aria-disabled','true');submit.textContent='Betalingen controleren…';paymentConfig.then(c=>{if(!c?.enabled||c.provider!=='mollie'){submit.textContent='Betalen tijdelijk niet beschikbaar';if(status)status.textContent='Online betalen is tijdelijk niet beschikbaar. Probeer het later opnieuw.';}});}
  const widget=document.createElement('div');widget.className='bestemd-website-turnstile';widget.style.margin='14px 0';
  submit?.insertAdjacentElement('beforebegin',widget);
  loadWidget().then(()=>{
