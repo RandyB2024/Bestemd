@@ -6,8 +6,9 @@
  const key=document.querySelector('meta[name=bestemd-turnstile-sitekey]')?.content?.trim();
  const session=crypto.randomUUID();let token='',widgetId=null,busy=false,loaded=false;
  function msg(role,body,sources=[]){const item=document.createElement('div');item.className='wize-msg '+(role==='visitor'?'wize-msg-user':'wize-msg-bot');const p=document.createElement('p');p.textContent=body;item.append(p);if(sources.length){const links=document.createElement('div');links.className='wize-sources';const label=document.createElement('strong');label.textContent='Officiële bronnen';links.append(label);sources.forEach(source=>{if(!/^https:\/\/(www\.)?(belastingdienst\.nl|rijksoverheid\.nl|kvk\.nl|autoriteitpersoonsgegevens\.nl)\//i.test(source.url))return;const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.title;links.append(a)});item.append(links)}messages.append(item);messages.scrollTop=messages.scrollHeight}
- function open(){panel.hidden=false;openBtn.setAttribute('aria-expanded','true');if(!loaded){loaded=true;setupTurnstile();checkApiRoute()}input.focus()}
- function close(){panel.hidden=true;openBtn.setAttribute('aria-expanded','false');openBtn.focus()}
+ let motionTimer;function motion(state){clearTimeout(motionTimer);widget.dataset.motion=state;if(state==='enter'||state==='answer')motionTimer=setTimeout(()=>{if(!busy)widget.dataset.motion='idle'},1050)}
+ function open(){panel.hidden=false;motion(busy?'thinking':'enter');openBtn.setAttribute('aria-expanded','true');if(!loaded){loaded=true;setupTurnstile();checkApiRoute()}input.focus()}
+ function close(){panel.hidden=true;motion('idle');openBtn.setAttribute('aria-expanded','false');openBtn.focus()}
  openBtn.addEventListener('click',()=>panel.hidden?open():close());closeBtn.addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
  async function checkApiRoute(){
@@ -30,7 +31,7 @@
   e.preventDefault();if(busy)return;
   const question=input.value.trim();if(question.length<2||question.length>900){status.textContent='Typ een vraag van maximaal 900 tekens.';return}
   if(!token){status.textContent='Rond eerst de beveiligingscontrole af.';return}
-  busy=true;submit.disabled=true;status.textContent='Wize controleert je vraag…';
+  busy=true;motion('thinking');submit.disabled=true;status.textContent='Wize controleert je vraag…';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
    const response=await fetch('/api/wize/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,session,turnstileToken:token}),credentials:'omit',signal:controller.signal});
@@ -40,6 +41,6 @@
    if(!response.ok||!data?.ok)throw Error(data?.error||'Wize is tijdelijk niet bereikbaar.');
    msg('visitor',question);msg('wize',data.answer,data.sources);input.value='';status.textContent='';
   }catch(err){status.textContent=err.name==='AbortError'?'De verbinding duurt te lang. Probeer opnieuw of mail info@mijnbestemd.nl.':(err instanceof TypeError?'De Wize-chatservice is niet bereikbaar. Mail naar info@mijnbestemd.nl.':err.message||'Wize is momenteel niet beschikbaar. Mail info@mijnbestemd.nl.')}
-  finally{clearTimeout(timer);busy=false;submit.disabled=false;token='';if(widgetId!==null&&window.turnstile){try{window.turnstile.reset(widgetId)}catch{status.textContent='De beveiligingscontrole moet opnieuw worden geladen. Vernieuw de pagina.'}}}
+  finally{clearTimeout(timer);busy=false;motion(panel.hidden?'idle':'answer');submit.disabled=false;token='';if(widgetId!==null&&window.turnstile){try{window.turnstile.reset(widgetId)}catch{status.textContent='De beveiligingscontrole moet opnieuw worden geladen. Vernieuw de pagina.'}}}
  });
 })();
