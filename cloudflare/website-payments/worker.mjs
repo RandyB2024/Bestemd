@@ -1,3 +1,4 @@
+import { withdrawal, retryWithdrawals } from './withdrawal.mjs';
 // BESTEMD / Destination Known: isolated Stripe Checkout worker candidate.
 // NEVER activate without tax review, D1 migration, live restricted Stripe key and webhook secret.
 // No integration with existing website-intake route and no changes to legacy forms.
@@ -237,6 +238,7 @@ async function flushPaymentMail(env){
   const total=(o.gross_amount_cents??(o.quantity*o.unit_amount_cents+(o.sku==='book_paperback'?440:0)))/100;
   const master=o.sku==='masterclass_2027_01_25';
   const lines=['Beste '+o.customer_name+',','','We hebben je betaling ontvangen.','',p.label,'Aantal: '+o.quantity,'Betaald: '+new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(total),'Referentie: '+o.id,'',master?'Masterclass: maandag 25 januari 2027 om 20.00 uur (Nederlandse tijd). De praktische informatie volgt afzonderlijk.':'We nemen je bestelling in behandeling. Je ontvangt afzonderlijk informatie over levering.','','Met vriendelijke groet,','Team BESTEMD'];
+  if(o.sku==='book_paperback'&&env.WITHDRAWAL_ENABLED==='true')lines.splice(-3,0,'Je kunt je bestelling herroepen tot en met 14 dagen na de dag van ontvangst. Gebruik hiervoor onze herroepingsfunctie: https://mijnbestemd.nl/api/payments/withdrawal','');
   try{
    const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'bestemd-payment-'+o.id},body:JSON.stringify({from:'BESTEMD <website@mijnbestemd.nl>',to:[o.customer_email],reply_to:'info@mijnbestemd.nl',subject:master?'BESTEMD | Betaling masterclass ontvangen':'BESTEMD | Betaling boek ontvangen',text:lines.join('\n')}),signal:AbortSignal.timeout(10000)});
    if(!response.ok)continue;
@@ -245,9 +247,10 @@ async function flushPaymentMail(env){
   }catch{console.error('Payment receipt pending');}
  }
 }
-export default {async scheduled(_event,env,ctx){ctx.waitUntil(flushPaymentMail(env));},async fetch(request,env){
+export default {async scheduled(_event,env,ctx){ctx.waitUntil(flushPaymentMail(env));ctx.waitUntil(retryWithdrawals(env).catch(()=>console.error('Withdrawal receipt recovery failed')));},async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('Origin')||'';
  if(!ORIGINS.has(url.origin))return json({ok:false,error:'Ongeldige host'},403);
+ if(url.pathname==='/api/payments/withdrawal')return withdrawal(request,env,turnstile);
  if(url.pathname==='/api/payments/mollie-webhook')return mollieWebhook(request,env);
  if(url.pathname==='/api/payments/mollie-checkout')return mollieCheckout(request,env);
  if(url.pathname==='/api/payments/mollie-status'&&request.method==='GET')return mollieStatus(request,env);
