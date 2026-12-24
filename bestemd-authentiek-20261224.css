@@ -1,0 +1,19 @@
+/* Original photography, December 2026. No image generation or face retouching. */
+.site-header .logo{display:flex;align-items:center;overflow:hidden;width:clamp(170px,19vw,245px);height:64px;flex-shrink:0}.site-header .logo img{width:100%!important;height:auto!important;max-width:none;transform:scale(1.09);object-fit:contain}
+.bf-wordmark .bf-new-logo{display:block;width:min(230px,100%);height:auto;max-height:105px;object-fit:contain}
+body{background-color:#fbf8f3}
+.ed-hero{background:#f5eee4!important;min-height:0!important;overflow:hidden!important}
+.ed-hero:before,.ed-hero:after{display:none!important;content:none!important}
+.ed-hero>.shell{width:min(1440px,100%)!important;max-width:none!important;display:grid!important;grid-template-columns:1fr 1.05fr!important;gap:0!important;min-height:0!important;padding:0!important;margin:0 auto!important;align-items:stretch!important}
+.ed-hero .ed-hero-copy{padding:clamp(40px,6vw,92px) clamp(24px,5vw,85px)!important;align-self:center;z-index:2}
+.ed-hero .ed-hero-copy h1{font-size:clamp(40px,4.2vw,68px)!important;line-height:1.07!important;letter-spacing:-.045em!important;color:#083b48!important}
+.ed-hero .ed-hero-copy>p{color:#40565b!important;line-height:1.7}
+.ed-hero .ed-hero-portrait{display:block!important;position:relative!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;max-width:none!important;height:auto!important;min-height:530px!important;margin:0!important;overflow:hidden!important;border-radius:0!important;background:#eee7dd!important}
+.ed-hero .ed-hero-portrait>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 54%!important;transform:none!important;filter:none!important;max-width:none!important}
+.ed-hero .ed-hero-portrait:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#f5eee4 0%,transparent 12%);z-index:2}
+.ed-hero .ed-signature,.ed-hero .ed-hero-photo-accent{display:none!important}
+.shortcut-wrap{margin-top:24px!important}
+.coach-home-photo img,.coach-photo,.b-author-photo,.b-story-book{object-fit:cover;object-position:50% 42%}
+.b-story-book{border-radius:16px}
+@media(max-width:900px){.site-header .logo{width:180px;height:60px}.ed-hero .ed-hero-portrait{min-height:460px!important}.ed-hero .ed-hero-copy{padding:40px 25px!important}}
+@media(max-width:760px){.ed-hero>.shell{grid-template-columns:1fr!important}.ed-hero .ed-hero-copy{padding:36px 22px 24px!important}.ed-hero .ed-hero-copy h1{font-size:clamp(36px,8.5vw,54px)!important}.ed-hero .ed-hero-portrait{height:clamp(320px,78vw,480px)!important;min-height:0!important}.ed-hero .ed-hero-portrait:after{background:linear-gradient(180deg,#f5eee4 0%,transparent 10%)}.shortcut-wrap{margin-top:14px!important}}
